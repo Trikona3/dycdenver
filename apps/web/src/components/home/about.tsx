@@ -1,0 +1,6 @@
+import { ArrowUpRight } from 'lucide-react';
+import { images } from '@/data/images';
+
+export function About() {
+  return <section id="about" className="about section-rail"><div className="about-copy"><span className="eyebrow">02 / OUR CENTRE</span><h2>Rooted in tradition.<br /><span>Open to you.</span></h2><p>Spiritual practice is not separate from everyday life. It’s how we listen, how we learn, and how we connect with one another.</p><p>Our Denver centre brings together the wisdom of the Bhagavad Gita, devotional music and Datta Kriya Yoga in a space for shared learning. A place for individuals and families to nurture a practice, one step at a time.</p><a className="text-link" href="#connect">Get to know the centre <ArrowUpRight size={17} /></a><div className="about-values"><span>Tradition with meaning</span><span>Learning at your pace</span><span>Connection across generations</span></div></div><figure className="about-photo"><img {...images.gita} sizes="(min-width: 1024px) 44vw, 94vw" width={1216} height={912} loading="lazy" alt="An open Bhagavad Gita on a wooden stand in a quiet learning space" /><figcaption className="caption-rail"><span>02 / WISDOM, ONE VERSE AT A TIME</span><span>READ. REFLECT. REMEMBER.</span></figcaption></figure></section>;
+}
