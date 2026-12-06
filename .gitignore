@@ -21,4 +21,6 @@ dist.tar.gz
 playwright-report/
 test-results/
 coverage/
+.react-router/
+package-lock.json
 *.log

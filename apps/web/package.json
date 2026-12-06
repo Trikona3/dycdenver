@@ -4,9 +4,9 @@
 	"version": "0.0.0",
 	"private": true,
 	"scripts": {
-		"dev": "NODE_ENV=development node --conditions=development --env-file-if-exists=.env server.ts",
+		"dev": "cross-env NODE_ENV=development node --conditions=development --env-file-if-exists=.env server.ts",
 		"build": "react-router build",
-		"start": "PORT=3000 node --env-file-if-exists=.env server.ts",
+		"start": "cross-env PORT=3000 node --env-file-if-exists=.env server.ts",
 		"lint": "oxlint -c .oxlintrc.json --threads=1 --format default",
 		"typecheck": "react-router typegen && tsc --noEmit --singleThreaded"
 	},
@@ -73,6 +73,7 @@
 		"zod": "^4.3.6"
 	},
 	"devDependencies": {
+		"cross-env": "^7.0.3",
 		"@babel/generator": "^7.29.7",
 		"@babel/parser": "^7.29.7",
 		"@babel/traverse": "^7.29.7",
