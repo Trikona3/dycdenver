@@ -13,6 +13,7 @@ import { siteOrigin } from '@/lib/site-origin.server';
 import { HorizonsPreviewScripts } from './horizons-preview-scripts';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+import { CookieBanner } from '@/components/cookie-banner';
 
 export const links: Route.LinksFunction = () => [
 	{ rel: 'stylesheet', href: stylesheet, precedence: 'default' },
@@ -58,11 +59,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
 	return (
 		// suppressHydrationWarning absorbs attributes injected by browser extensions
 		// and theme scripts before hydration; attribute-only, one element deep. Keep both.
-		<html lang="en" suppressHydrationWarning>
+		<html lang="en" data-theme="midnight" suppressHydrationWarning>
 			<head>
 				<meta charSet="utf-8" />
 				<meta name="viewport" content="width=device-width, initial-scale=1" />
-				<script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='midnight'){document.documentElement.setAttribute('data-theme','midnight');}}catch(e){}})();` }} />
+				<script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='warm'||t==='midnight'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();` }} />
 				<Meta />
 				<Links />
 				<HorizonsPreviewScripts />
@@ -77,7 +78,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-	return <><a className="skip-link" href="#hero-title">Skip to content</a><SiteHeader /><Outlet /><SiteFooter /></>;
+  return <><a className="skip-link" href="#main-content">Skip to content</a><SiteHeader /><div id="main-content" tabIndex={-1}><Outlet /></div><SiteFooter /><CookieBanner /></>;
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

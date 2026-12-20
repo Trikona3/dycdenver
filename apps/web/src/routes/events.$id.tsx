@@ -1,8 +1,10 @@
 import type { Route } from './+types/events.$id';
 import { seo } from '@/lib/seo';
-import pb from '@/lib/pocketbase-client';
+import { ClientResponseError } from 'pocketbase';
+import { pocketbasePublic } from '@/lib/pocketbase-public.server';
 import type { EventItem } from '@/lib/events';
 import { EventDetail } from '@/components/events/event-detail';
+import { EventLoadError } from '@/components/events/event-load-error';
 
 export function meta({ matches, location, loaderData }: Route.MetaArgs) {
   const ev = loaderData?.event as EventItem | undefined;
@@ -14,41 +16,28 @@ export function meta({ matches, location, loaderData }: Route.MetaArgs) {
     });
   }
   return seo({ matches, location }, {
-    title: `${ev.title} | Datta Yoga Centre Denver`,
-    description: ev.summary || (ev.description || '').slice(0, 150) || 'Event at Datta Yoga Centre Denver.',
+    title: `${ev.title} | Om Yoga Denver`,
+    description: ev.summary || (ev.description || '').slice(0, 150) || 'Event with Om Yoga Denver.',
     image: ev.imageUrl || undefined,
   });
 }
 
-export async function clientLoader({ params }: Route.ClientLoaderArgs) {
+export async function loader({ request, params }: Route.LoaderArgs) {
   try {
-    const event = (await pb.collection('events').getOne(params.id)) as unknown as EventItem;
+    const event = await pocketbasePublic(request).getRecord<EventItem>('events', params.id);
     return { event };
-  } catch {
-    return { event: null as EventItem | null };
+  } catch (error) {
+    if (error instanceof ClientResponseError && error.status === 404) {
+      throw new Response('Event not found.', { status: 404 });
+    }
+    throw new Response('Event details are temporarily unavailable.', { status: 503 });
   }
 }
-clientLoader.hydrate = true as const;
 
-export function HydrateFallback() {
-  return (
-    <div className="section-rail" style={{ paddingTop: 80 }}>
-      <p style={{ color: 'var(--subtle)' }}>Loading event…</p>
-    </div>
-  );
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  return <EventLoadError error={error} />;
 }
 
 export default function EventRoute({ loaderData }: Route.ComponentProps) {
-  if (!loaderData.event) {
-    return (
-      <div className="section-rail" style={{ paddingTop: 80 }}>
-        <h1 className="page-title">Event not found</h1>
-        <p style={{ color: 'var(--subtle)', marginTop: 12 }}>
-          This event may have been removed.{' '}
-          <a href="/events" style={{ color: 'var(--clay)' }}>See all events</a>.
-        </p>
-      </div>
-    );
-  }
   return <EventDetail event={loaderData.event} />;
 }

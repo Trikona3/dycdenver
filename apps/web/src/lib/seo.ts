@@ -42,6 +42,8 @@ export type SeoInput = {
 };
 
 const ROOT_ROUTE_ID = 'root';
+const DEFAULT_SOCIAL_IMAGE = '/om-yoga-denver-og.jpg';
+const DEFAULT_SOCIAL_IMAGE_ALT = 'A spiritual teacher in meditation with both hands raised';
 
 /** The site's public origin, as published by the root loader. */
 export const siteOriginFrom = (matches: readonly RouteMatchLike[]): string => {
@@ -61,7 +63,8 @@ export const absoluteUrl = (origin: string, target: string): string => {
 export function seo({ matches, location }: SeoArgs, input: SeoInput): MetaDescriptor[] {
 	const origin = siteOriginFrom(matches);
 	const canonical = absoluteUrl(origin, input.path ?? location.pathname);
-	const imageUrl = input.image ? absoluteUrl(origin, input.image) : '';
+	const imageUrl = absoluteUrl(origin, input.image || DEFAULT_SOCIAL_IMAGE);
+	const usesDefaultImage = !input.image || input.image === DEFAULT_SOCIAL_IMAGE;
 
 	const tags: MetaDescriptor[] = [
 		{ title: input.title },
@@ -69,7 +72,7 @@ export function seo({ matches, location }: SeoArgs, input: SeoInput): MetaDescri
 		{ property: 'og:title', content: input.title },
 		{ property: 'og:description', content: input.description },
 		{ property: 'og:type', content: input.type ?? 'website' },
-		{ name: 'twitter:card', content: imageUrl ? 'summary_large_image' : 'summary' },
+		{ name: 'twitter:card', content: 'summary_large_image' },
 		{ name: 'twitter:title', content: input.title },
 		{ name: 'twitter:description', content: input.description },
 	];
@@ -80,6 +83,16 @@ export function seo({ matches, location }: SeoArgs, input: SeoInput): MetaDescri
 
 	if (imageUrl) {
 		tags.push({ property: 'og:image', content: imageUrl }, { name: 'twitter:image', content: imageUrl });
+	}
+
+	if (usesDefaultImage) {
+		tags.push(
+			{ property: 'og:image:type', content: 'image/jpeg' },
+			{ property: 'og:image:width', content: '467' },
+			{ property: 'og:image:height', content: '428' },
+			{ property: 'og:image:alt', content: DEFAULT_SOCIAL_IMAGE_ALT },
+			{ name: 'twitter:image:alt', content: DEFAULT_SOCIAL_IMAGE_ALT },
+		);
 	}
 
 	if (input.noindex) {

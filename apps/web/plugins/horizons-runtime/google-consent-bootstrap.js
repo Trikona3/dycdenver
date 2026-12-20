@@ -1,56 +1,46 @@
 (() => {
-	const measurementId = (window.__HORIZONS_ECOMMERCE_TRACKING__ || {}).googleAnalyticsId;
+  const measurementId = (window.__HORIZONS_ECOMMERCE_TRACKING__ || {}).googleAnalyticsId;
+  if (!measurementId) return;
+  let loaded = false;
+  const readCategories = () => {
+    const prefix = 'cc_cookie=';
+    const cookie = document.cookie.split('; ').find(entry => entry.startsWith(prefix));
+    try {
+      const categories = cookie ? JSON.parse(decodeURIComponent(cookie.slice(prefix.length))).categories : [];
+      return Array.isArray(categories) ? categories : [];
+    } catch {
+      return [];
+    }
+  };
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function gtag() { window.dataLayer.push(arguments); };
+  window.gtag('consent', 'default', {
+    analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+  });
+  window.gtag('set', 'ads_data_redaction', true);
 
-	if (!measurementId) {
-		return;
-	}
-
-	const CONSENT_COOKIE = 'cc_cookie';
-	const CONSENT_EVENT = 'cc:onConsent';
-	const CONSENT_CHANGE_EVENT = 'cc:onChange';
-
-	const readConsentCategories = () => {
-		const prefix = `${CONSENT_COOKIE}=`;
-		const entry = document.cookie.split('; ').find((cookie) => cookie.startsWith(prefix));
-
-		try {
-			const categories = entry ? JSON.parse(decodeURIComponent(entry.slice(prefix.length))).categories : null;
-
-			return Array.isArray(categories) ? categories : null;
-		} catch {
-			return null;
-		}
-	};
-
-	const toGoogleConsent = (categories) => {
-		const analytics = categories.includes('analytics') ? 'granted' : 'denied';
-		const ads = categories.includes('marketing') ? 'granted' : 'denied';
-
-		return {
-			analytics_storage: analytics,
-			ad_storage: ads,
-			ad_user_data: ads,
-			ad_personalization: ads,
-		};
-	};
-
-	const updateConsent = () => window.gtag('consent', 'update', toGoogleConsent(readConsentCategories() || []));
-
-	window.dataLayer = window.dataLayer || [];
-	window.gtag = window.gtag || function gtag() {
-		window.dataLayer.push(arguments);
-	};
-
-	// Consent Mode v2 (advanced): the tag always loads, cookieless until the visitor grants a category.
-	window.gtag('consent', 'default', toGoogleConsent([]));
-	window.gtag('set', 'ads_data_redaction', true);
-
-	if (readConsentCategories()) {
-		updateConsent();
-	}
-
-	window.addEventListener(CONSENT_EVENT, updateConsent);
-	window.addEventListener(CONSENT_CHANGE_EVENT, updateConsent);
-	window.gtag('js', new Date());
-	window.gtag('config', measurementId);
+  const applyConsent = () => {
+    const categories = readCategories();
+    const analytics = categories.includes('analytics');
+    const marketing = navigator.globalPrivacyControl !== true && categories.includes('marketing');
+    window[`ga-disable-${measurementId}`] = !analytics;
+    window.gtag('consent', 'update', {
+      analytics_storage: analytics ? 'granted' : 'denied',
+      ad_storage: marketing ? 'granted' : 'denied',
+      ad_user_data: marketing ? 'granted' : 'denied',
+      ad_personalization: marketing ? 'granted' : 'denied',
+    });
+    if (analytics && !loaded) {
+      loaded = true;
+      window.gtag('js', new Date());
+      window.gtag('config', measurementId);
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
+      document.head.appendChild(script);
+    }
+  };
+  window.addEventListener('cc:onConsent', applyConsent);
+  window.addEventListener('cc:onChange', applyConsent);
+  applyConsent();
 })();

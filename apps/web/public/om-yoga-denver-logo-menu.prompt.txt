@@ -1,0 +1,6 @@
+Mode: built-in image editor
+Edit target: om-yoga-denver-logo-transparent.png
+Output: om-yoga-denver-logo-menu.png
+Transparent background: true
+
+Use case: precise-object-edit. Edit target: the attached transparent Om Yoga Denver logo. Create a website navigation-menu version by removing ONLY the small italic tagline "Promoting Dharma in Daily Life", both short decorative rules beside that tagline, and the long bright horizontal light streak/flare BELOW the tagline. Keep the entire upper golden meditation/Om/lotus/circular arch symbol and the large exact lettering "Om Yoga Denver" unchanged in appearance, proportions, typography, position relative to each other, and gold coloring. Do not remove the glow at the TOP of the circular arch. No other text. No replacement slogan or underline. Preserve actual transparent alpha background; do not add a colored or opaque background. Frame the retained symbol and "Om Yoga Denver" lettering with modest transparent padding, with the bottom ending just below the name. Deliver a single clean PNG image suitable for the site menu.

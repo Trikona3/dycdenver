@@ -1,4 +1,5 @@
 import { type FormEvent, useCallback, useState } from 'react';
+import { useTurnstile } from '@/hooks/use-turnstile';
 
 /** Name of the hidden field bots fill in and people never see. */
 export const HONEYPOT_FIELD = 'company_website';
@@ -78,6 +79,7 @@ const HONEYPOT_STYLE = {
  * do next; write that copy yourself, in the site's language.
  */
 export function useFormSubmission({ submit, resetOnSuccess = true }: FormSubmissionOptions) {
+	const turnstile = useTurnstile();
 	const [status, setStatus] = useState<FormSubmissionStatus>('idle');
 	const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 	const [errorStatus, setErrorStatus] = useState<number | null>(null);
@@ -103,6 +105,7 @@ export function useFormSubmission({ submit, resetOnSuccess = true }: FormSubmiss
 		setErrorStatus(null);
 
 		try {
+			formData.set('turnstileToken', await turnstile.getToken());
 			await submit(toValues(formData), formData);
 			setStatus('success');
 
@@ -113,8 +116,10 @@ export function useFormSubmission({ submit, resetOnSuccess = true }: FormSubmiss
 			setFieldErrors(fieldErrorsFrom(error));
 			setErrorStatus(statusFrom(error));
 			setStatus('error');
+		} finally {
+			turnstile.reset();
 		}
-	}, [submit, resetOnSuccess]);
+	}, [submit, resetOnSuccess, turnstile]);
 
 	const reset = useCallback(() => {
 		setStatus('idle');
@@ -139,5 +144,7 @@ export function useFormSubmission({ submit, resetOnSuccess = true }: FormSubmiss
 			'aria-hidden': true,
 			style: HONEYPOT_STYLE,
 		},
+		turnstileRef: turnstile.containerRef,
+		turnstile,
 	};
 }

@@ -1,33 +1,38 @@
 import type { Route } from './+types/events';
 import { seo } from '@/lib/seo';
-import pb from '@/lib/pocketbase-client';
+import { pocketbasePublic } from '@/lib/pocketbase-public.server';
 import type { EventItem } from '@/lib/events';
 import { EventsPage } from '@/components/events/events-page';
+import { EventLoadError } from '@/components/events/event-load-error';
 
 export function meta({ matches, location }: Route.MetaArgs) {
   return seo({ matches, location }, {
-    title: 'Events, Classes & Announcements | Datta Yoga Centre Denver',
+    title: 'Events, Classes & Announcements | Om Yoga Denver',
     description:
-      'Upcoming events, classes and announcements at Datta Yoga Centre Denver. Register your place, ask a question, and share with friends.',
+      'Upcoming events, classes and announcements with Om Yoga Denver. Register your place, ask a question, and share with friends.',
   });
 }
 
-export async function clientLoader() {
+export async function loader({ request }: Route.LoaderArgs) {
   try {
-    const records = await pb.collection('events').getFullList({ sort: 'date' });
-    return { events: records as unknown as EventItem[] };
+    const pb = pocketbasePublic(request);
+    const events: EventItem[] = [];
+    let page = 1;
+    let totalPages = 1;
+    do {
+      const result = await pb.listRecords<EventItem>('events', { page, perPage: 500, sort: 'date' });
+      events.push(...result.items);
+      totalPages = result.totalPages;
+      page += 1;
+    } while (page <= totalPages);
+    return { events };
   } catch {
-    return { events: [] as EventItem[] };
+    throw new Response('Events are temporarily unavailable.', { status: 503 });
   }
 }
-clientLoader.hydrate = true as const;
 
-export function HydrateFallback() {
-  return (
-    <div className="section-rail" style={{ paddingTop: 80 }}>
-      <p style={{ color: 'var(--subtle)' }}>Loading events…</p>
-    </div>
-  );
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  return <EventLoadError error={error} />;
 }
 
 export default function EventsRoute({ loaderData }: Route.ComponentProps) {

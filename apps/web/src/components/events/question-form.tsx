@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
-import pb from '@/lib/pocketbase-client';
+import { useTurnstile } from '@/hooks/use-turnstile';
+import { SpamCheck } from '@/components/spam-check';
 
 export function QuestionForm({ eventId }: { eventId: string }) {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
   const [error, setError] = useState('');
+  const turnstile = useTurnstile();
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -15,12 +17,15 @@ export function QuestionForm({ eventId }: { eventId: string }) {
     setStatus('submitting');
     setError('');
     try {
-      await pb.collection('event_questions').create({ name, email, question, event: eventId });
+      const token = await turnstile.getToken();
+      await fetch('/api/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'question', name, email, question, event: eventId, turnstileToken: token }) }).then(async response => { if (!response.ok) throw new Error('Question failed'); });
       setStatus('success');
     } catch (err: unknown) {
       const e = err as { response?: { message?: string } };
       setError(e?.response?.message || 'Could not send your question. Please try again.');
       setStatus('idle');
+    } finally {
+      turnstile.reset();
     }
   }
 
@@ -46,7 +51,8 @@ export function QuestionForm({ eventId }: { eventId: string }) {
         Question<textarea name="question" rows={3} required />
       </label>
       {error ? <p className="field-error">{error}</p> : null}
-      <button type="submit" className="button button-light submit-button" disabled={status === 'submitting'}>
+      <SpamCheck verification={turnstile} />
+      <button type="submit" className="button button-light submit-button" disabled={status === 'submitting' || !turnstile.isVerified}>
         {status === 'submitting' ? 'Sending…' : 'Ask question'}
       </button>
     </form>

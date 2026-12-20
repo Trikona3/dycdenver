@@ -6,7 +6,7 @@ import { ThemeToggle } from '@/components/theme-toggle';
 const NAV_LINKS = [
   { href: '/events', label: 'Events' },
   { href: '/#programmes', label: 'Our programmes' },
-  { href: '/#about', label: 'Our centre' },
+  { href: '/#about', label: 'About us' },
   { href: '/#community', label: 'For families' },
   { href: '/#questions', label: 'Questions' },
 ];
@@ -18,12 +18,8 @@ export function SiteHeader() {
 
   return (
     <header className="site-header">
-      <a className="brand" href="/#" aria-label="Datta Yoga Centre home" onClick={close}>
-        <Logo className="brand-mark" />
-        <span>
-          DATTA YOGA
-          <span className="brand-sub">CENTRE · DENVER</span>
-        </span>
+      <a className="brand" href="/#" aria-label="Om Yoga Denver home" onClick={close}>
+        <Logo className="brand-mark" variant="menu" />
       </a>
 
       <nav className="desktop-nav" aria-label="Main navigation">
@@ -34,7 +30,7 @@ export function SiteHeader() {
 
       <ThemeToggle />
       <a className="header-cta" href="/#connect">
-        Come as you are <ArrowUpRight size={16} />
+        Register for details <ArrowUpRight size={16} />
       </a>
 
       <button
@@ -53,7 +49,7 @@ export function SiteHeader() {
             <a key={link.href} href={link.href} onClick={close}>{link.label}</a>
           ))}
           <a className="mobile-cta" href="/#connect" onClick={close}>
-            Plan your first visit <ArrowUpRight size={18} />
+            Register for details <ArrowUpRight size={18} />
           </a>
         </nav>
       )}

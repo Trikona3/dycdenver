@@ -6,13 +6,13 @@ const THEMES = ['warm', 'midnight'] as const;
 type Theme = (typeof THEMES)[number];
 
 function readTheme(): Theme {
-  if (typeof document === 'undefined') return 'warm';
+  if (typeof document === 'undefined') return 'midnight';
   const attr = document.documentElement.getAttribute('data-theme');
-  return attr === 'midnight' ? 'midnight' : 'warm';
+  return attr === 'warm' ? 'warm' : 'midnight';
 }
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>('warm');
+  const [theme, setTheme] = useState<Theme>('midnight');
 
   useEffect(() => {
     setTheme(readTheme());

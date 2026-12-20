@@ -1,0 +1,6 @@
+Mode: built-in image editor
+Edit target: om-yoga-denver-logo-menu.png
+Output: om-yoga-denver-logo-menu-line.png
+Transparent background: true
+
+Use case: style-transfer. Edit target: the attached Om Yoga Denver menu logo. Make a compact, elegant line-art version of this SAME logo for a small website navigation header. Keep the centered seated meditating figure with the Om symbol, lotus petals, and single circular arch above the exact words "Om Yoga Denver". Preserve the recognizable arrangement and overall proportions. Render the icon ONLY as clean, confident, smooth monoline outlines in one flat muted warm gold (#D6AA55). All interior negative spaces must be truly transparent. Use a clear moderately weighted stroke that remains readable when the whole logo is displayed 100 pixels wide. Render the exact words "Om Yoga Denver" in small, refined, legible matching gold serif lettering below the symbol, with normal solid letterforms, not outlined text. REMOVE ALL glow, light flares, halos, gradients, metallic shading, bevels, shadows, textures, solid figure/lotus fills, tagline, underline and decorative rules. This is a minimal flat ink line sketch, not a glowing 3D logo. Use genuine transparent alpha background, no background rectangle, no opaque white or black background. Tight clean framing with modest transparent padding. Single final PNG asset.

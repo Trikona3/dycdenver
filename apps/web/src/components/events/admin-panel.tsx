@@ -9,6 +9,7 @@ type Registration = {
   name: string;
   email: string;
   phone: string;
+  remarks?: string;
   accountConsent: boolean;
   created: string;
   expand?: { event?: EventItem };
@@ -298,6 +299,7 @@ export function AdminPanel() {
                 <th>Email</th>
                 <th>Phone</th>
                 <th>Event</th>
+                <th>Remarks</th>
                 <th>Account</th>
                 <th>Date</th>
               </tr>
@@ -309,6 +311,7 @@ export function AdminPanel() {
                   <td>{r.email}</td>
                   <td>{r.phone}</td>
                   <td>{r.expand?.event?.title || '—'}</td>
+                  <td style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxWidth: 280 }}>{r.remarks || '—'}</td>
                   <td>{r.accountConsent ? 'Yes' : 'No'}</td>
                   <td>{formatEventDate(r.created)}</td>
                 </tr>

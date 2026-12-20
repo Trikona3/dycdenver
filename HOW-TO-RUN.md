@@ -49,3 +49,42 @@ npm run dev
 ```
 
 Then open http://localhost:3000.
+
+## Cloudflare Turnstile
+
+Registration for details, event registration, and event question forms use a visible Cloudflare Turnstile check. Create a **Managed** Turnstile widget for your site hostname in the Cloudflare dashboard. Configure both keys in `apps/web/.env` before running the site (use the same values in your hosting environment when publishing):
+
+```env
+VITE_TURNSTILE_SITE_KEY=your-public-site-key
+TURNSTILE_SECRET_KEY=your-secret-key
+```
+
+The public key is safe to expose to the browser; keep the secret key server-only. Restart the web server after changing the keys. Without working keys, forms stay disabled and the server rejects submissions.
+
+The server validates each token with Cloudflare, checks the hostname, rejects token reuse in this process and limits submissions to five attempts per visitor IP every ten minutes. PocketBase rejects direct public writes to submission collections, so requests must go through the protected `/api/submit` route. Apply the included PocketBase migrations before deploying the updated web server. The server needs the existing `PB_SUPERUSER_EMAIL` and `PB_SUPERUSER_PASSWORD` environment settings to save verified submissions.
+
+Cloudflare's test keys can be used explicitly for local development only; they do not provide bot protection. The production server rejects test secret keys. Documentation: https://developers.cloudflare.com/turnstile/get-started/ and https://developers.cloudflare.com/turnstile/troubleshooting/testing/.
+
+## Privacy, cookies and registration
+
+The privacy notice is at `/privacy`, with working links from the registration form and footer. Public privacy and event-update support goes to `info@dycdenver.org`, as confirmed by the owner. The bottom cookie banner offers equal accept/reject options, category settings and persistent footer controls. Optional tracking stays off until permission is given. Global Privacy Control disables marketing even if a legacy cookie granted it. Revocation removes known first-party tracking cookies and reloads to stop previously loaded tracking scripts. Essential Cloudflare verification remains available when optional cookies are rejected.
+
+The compact registration form reuses the existing private `enquiries` collection. The phone field is optional unless text updates are selected. Separate email/text permissions start unchecked; consent wording, version and server timestamp are saved with new requests. Older requests do not acquire marketing permission. Apply all PocketBase migrations before deploying. This change records update preferences; it does not connect a bulk-email or SMS sending service.
+
+Run `npm run test:privacy` for cookie consent and script-gating regression checks, plus `npm run lint`, `npm run typecheck` and `npm run build`.
+
+### Compliance review — December 17, 2026
+
+Scope: this repository and local website behavior. This is an engineering review of privacy, consent, forms and accessibility controls, not a certification that the organization meets every US or Colorado law. No publication or live-hosting configuration change is included.
+
+Implemented controls include privacy notice access, optional cookie choices, Global Privacy Control handling, independent update permissions, saved consent evidence, required phone for text updates, adults/parents guidance, visible field labels, focus styles, a reusable skip link, CAPTCHA validation, request limits and private submission access. No payments or donation checkout are implemented in the current site. No Google Analytics or Meta identifiers were configured in the local environment reviewed; optional vendor gates were tested with synthetic identifiers as well.
+
+Owner/counsel verification remains necessary before claiming legal compliance:
+
+- Confirm the operator's legal identity, nonprofit/religious status, audience and processing volumes. The Colorado Privacy Act has applicability rules and protections for sensitive data; its children's-data amendments require a separate review rather than assuming small size or nonprofit status is enough. Programme interests can reveal religious interests, so keep them optional and do not reuse them for unrelated profiling. See the [Colorado Attorney General's CPA guidance](https://coag.gov/resources/colorado-privacy-act/).
+- Confirm whether child-directed services or knowledge of children using forms trigger COPPA or Colorado minors' protections. Adults/parents wording alone does not establish compliance or verifiable parental consent. Colorado's [SB24-041](https://leg.colorado.gov/bills/sb24-041) added minors' protections effective October 1, 2025, with applicability that does not depend on processing volume; evaluate its particular duties against the services offered. See also the [FTC COPPA guidance](https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions).
+- Before promotional email campaigns, configure a sender identity, valid postal address (a qualifying PO box can work without a physical centre), working unsubscribe and suppression process. Honor applicable opt-outs. See the [FTC CAN-SPAM guide](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business).
+- Before automated or promotional texting, confirm the applicable TCPA/FCC consent requirements and configure the SMS provider, opt-out suppression, STOP/HELP replies and required carrier registration. The site's saved permission is not a complete messaging compliance program. See [FCC consent and revocation guidance](https://docs.fcc.gov/public/attachments/FCC-24-24A1.pdf).
+- Establish actual retention/deletion schedules, access reviews, backup handling, vendor agreements, identity verification, privacy-request/appeal handling and incident response. Review Colorado's reasonable-security, disposal and breach-notification duties against the records held. See [Colorado data-protection guidance](https://coag.gov/resources/data-protection-laws/).
+- Conduct keyboard, screen-reader, contrast and device testing of the published deployment, including third-party verification. An automated/source check cannot certify accessibility. See [DOJ web-accessibility guidance](https://www.ada.gov/resources/web-guidance/).
+- Verify the hosting deployment uses HTTPS, correct production secrets, the protected PocketBase collection rules and the same consent gates. Audit any future analytics, ad tags, embeds and mailing/SMS integrations before enabling them. Keep the privacy notice aligned with real practices; other state laws may apply based on the operator and audience.

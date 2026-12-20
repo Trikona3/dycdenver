@@ -6,7 +6,7 @@ import { AdminPanel } from '@/components/events/admin-panel';
 
 export function meta({ matches, location }: Route.MetaArgs) {
   return seo({ matches, location }, {
-    title: 'Manage Events | Datta Yoga Centre',
+    title: 'Manage Events | Om Yoga Denver',
     description: 'Admin area for managing events, classes and announcements.',
     noindex: true,
   });

@@ -4,7 +4,7 @@ import { pocketbasePublic } from '@/lib/pocketbase-public.server';
 
 type Entry = { path: string; lastmod?: string };
 
-const STATIC_PATHS = ['/', '/events'];
+const STATIC_PATHS = ['/', '/events', '/privacy'];
 
 function escapeXml(value: string): string {
   return value.replace(/[&<>"']/g, (c) => {

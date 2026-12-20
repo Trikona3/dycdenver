@@ -92,11 +92,10 @@ export function HorizonsPreviewScripts() {
 	}, []);
 
 	if (!import.meta.env.DEV) {
-		// Google tag lives in the server HTML so Google's tag check finds it; React 19 skips the nodes gtag.js adds to <head>.
+		// The bootstrap is local code; it loads Google's external script only after analytics consent.
 		return googleTag ? (
 			<>
 				<script dangerouslySetInnerHTML={{ __html: googleTag.inlineScript }} />
-				<script async src={googleTag.src} />
 			</>
 		) : null;
 	}

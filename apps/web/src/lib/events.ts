@@ -16,7 +16,7 @@ export type EventItem = {
   updated: string;
 };
 
-/** Denver-local display date. Safe in client-only (clientLoader.hydrate) routes. */
+/** Display dates consistently in Denver time on both server and client. */
 export function formatEventDate(dateStr: string): string {
   if (!dateStr) return '';
   return new Date(dateStr).toLocaleDateString('en-US', {
@@ -27,7 +27,7 @@ export function formatEventDate(dateStr: string): string {
   });
 }
 
-/** Denver-local display time. Safe in client-only (clientLoader.hydrate) routes. */
+/** Display times consistently in Denver time on both server and client. */
 export function formatEventTime(dateStr: string): string {
   if (!dateStr) return '';
   return new Date(dateStr).toLocaleTimeString('en-US', {

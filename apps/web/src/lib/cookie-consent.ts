@@ -20,6 +20,11 @@ export const CookieConsentCategory = {
 
 export type CookieConsentCategory = typeof CookieConsentCategory[keyof typeof CookieConsentCategory];
 
+export function isGlobalPrivacyControlEnabled(): boolean {
+	return typeof navigator !== 'undefined'
+		&& (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
+}
+
 /** The categories the visitor accepted, or `null` before they have chosen. Browser only. */
 export function getConsentCategories(): string[] | null {
 	if (typeof document === 'undefined') {
@@ -32,7 +37,10 @@ export function getConsentCategories(): string[] | null {
 	try {
 		const categories: unknown = cookie ? JSON.parse(decodeURIComponent(cookie.slice(prefix.length))).categories : null;
 
-		return Array.isArray(categories) ? categories : null;
+		if (!Array.isArray(categories) || !categories.every(item => typeof item === 'string')) return null;
+		const known = Object.values(CookieConsentCategory) as string[];
+		return categories.filter(category => known.includes(category)
+			&& !(isGlobalPrivacyControlEnabled() && category === CookieConsentCategory.Marketing));
 	} catch {
 		return null;
 	}
@@ -43,7 +51,7 @@ export function hasConsentDecision(): boolean {
 }
 
 export function isConsentGranted(category: CookieConsentCategory): boolean {
-	return !!getConsentCategories()?.includes(category);
+	return category === CookieConsentCategory.Necessary || !!getConsentCategories()?.includes(category);
 }
 
 /** Stores the visitor's choice and tells the platform's tracking about it. */
@@ -57,10 +65,11 @@ export function saveConsent({
 	platformAnalytics: boolean;
 }): void {
 	const isFirstDecision = !hasConsentDecision();
+	const previousCategories = getConsentCategories() || [];
 	const categories: CookieConsentCategory[] = [
 		CookieConsentCategory.Necessary,
 		...(analytics ? [CookieConsentCategory.Analytics] : []),
-		...(marketing ? [CookieConsentCategory.Marketing] : []),
+		...(marketing && !isGlobalPrivacyControlEnabled() ? [CookieConsentCategory.Marketing] : []),
 		...(platformAnalytics ? [CookieConsentCategory.PlatformAnalytics] : []),
 	];
 	const value = encodeURIComponent(JSON.stringify({ categories, consentTimestamp: new Date().toISOString() }));
@@ -68,8 +77,25 @@ export function saveConsent({
 	// Partitioned (CHIPS): the builder's cross-site preview iframe can then set and read it, even with third-party cookies blocked.
 	// A partitioned cookie is kept apart from an unpartitioned one of the same name, so the pre-CHIPS cookie is expired first.
 	document.cookie = `${CONSENT_COOKIE}=; max-age=0; path=/`;
-	document.cookie = `${CONSENT_COOKIE}=${value}; max-age=${CONSENT_MAX_AGE_SECONDS}; path=/; SameSite=None; Secure; Partitioned`;
+	const cookieAttributes = window.location.protocol === 'https:'
+		? 'SameSite=None; Secure; Partitioned'
+		: 'SameSite=Lax';
+	document.cookie = `${CONSENT_COOKIE}=${value}; max-age=${CONSENT_MAX_AGE_SECONDS}; path=/; ${cookieAttributes}`;
 	window.dispatchEvent(new CustomEvent(isFirstDecision ? CONSENT_EVENT : CONSENT_CHANGE_EVENT, { detail: { categories } }));
+
+	const withdrewConsent = previousCategories.some(category => category !== CookieConsentCategory.Necessary && !categories.includes(category as CookieConsentCategory));
+	if (withdrewConsent) {
+		// A loaded vendor script cannot be unloaded reliably: reload with the saved denial.
+		for (const entry of document.cookie.split('; ')) {
+			const name = entry.split('=')[0];
+			if (!/^(_ga(?:_|$)|_gid$|_gat(?:_|$)|_fb[cp]$)/.test(name)) continue;
+			const expired = `${name}=; max-age=0; path=/`;
+			document.cookie = expired;
+			const parts = window.location.hostname.split('.');
+			for (let i = 0; i < parts.length - 1; i += 1) document.cookie = `${expired}; domain=${parts.slice(i).join('.')}`;
+		}
+		window.setTimeout(() => window.location.reload(), 0);
+	}
 }
 
 export function acceptAllCookies(): void {

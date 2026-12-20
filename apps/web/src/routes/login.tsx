@@ -8,7 +8,7 @@ import { CheckCircle2 } from 'lucide-react';
 
 export function meta({ matches, location }: Route.MetaArgs) {
   return seo({ matches, location }, {
-    title: 'Sign in | Datta Yoga Centre',
+    title: 'Sign in | Om Yoga Denver',
     description: 'Sign in to manage events, classes and announcements.',
     noindex: true,
   });
@@ -56,7 +56,7 @@ export default function Login() {
         Sign <span>in</span>
       </h1>
       <p style={{ color: 'var(--subtle)', fontSize: 17, lineHeight: 1.7, marginTop: 16, marginBottom: 28 }}>
-        For centre administrators to manage events, classes and announcements.
+        For community administrators to manage events, classes and announcements.
       </p>
 
       {mode === 'signin' ? (

@@ -4,7 +4,7 @@ import { MessageCircle, Facebook, Twitter, Link2, Check } from 'lucide-react';
 export function ShareButtons({ title, path }: { title: string; path: string }) {
   const [copied, setCopied] = useState(false);
   const url = typeof window !== 'undefined' ? `${window.location.origin}${path}` : '';
-  const text = `${title} — Datta Yoga Centre Denver`;
+  const text = `${title} — Om Yoga Denver`;
 
   async function copy() {
     try {

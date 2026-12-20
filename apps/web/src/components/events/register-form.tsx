@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
+import { useTurnstile } from '@/hooks/use-turnstile';
+import { SpamCheck } from '@/components/spam-check';
 import pb from '@/lib/pocketbase-client';
 
 function randomPassword(): string {
@@ -13,6 +15,7 @@ export function RegisterForm({ eventId }: { eventId: string }) {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
   const [error, setError] = useState('');
   const [accountMsg, setAccountMsg] = useState('');
+  const turnstile = useTurnstile();
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -20,19 +23,22 @@ export function RegisterForm({ eventId }: { eventId: string }) {
     const name = String(fd.get('name') || '');
     const email = String(fd.get('email') || '');
     const phone = String(fd.get('phone') || '');
+    const remarks = String(fd.get('remarks') || '');
     const consent = fd.get('consent') === 'on';
     setStatus('submitting');
     setError('');
     setAccountMsg('');
     try {
-      await pb.collection('registrations').create({
-        name,
-        email,
-        phone,
-        event: eventId,
-        accountConsent: consent,
+      const token = await turnstile.getToken();
+      const response = await fetch('/api/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'registration', name, email, phone, remarks, event: eventId, accountConsent: consent, turnstileToken: token }),
       });
-
+      if (!response.ok) {
+        const result = await response.json().catch(() => null);
+        throw new Error(typeof result?.error === 'string' ? result.error : 'Registration failed. Please try again.');
+      }
       if (consent) {
         // Create the account with a throwaway password, then immediately email
         // a password-reset link so the registrant sets their own password.
@@ -53,9 +59,10 @@ export function RegisterForm({ eventId }: { eventId: string }) {
 
       setStatus('success');
     } catch (err: unknown) {
-      const e = err as { response?: { message?: string } };
-      setError(e?.response?.message || 'Registration failed. Please try again.');
+      setError(err instanceof Error ? err.message : 'Registration failed. Please try again.');
       setStatus('idle');
+    } finally {
+      turnstile.reset();
     }
   }
 
@@ -73,22 +80,27 @@ export function RegisterForm({ eventId }: { eventId: string }) {
   return (
     <form className="contact-form" onSubmit={onSubmit}>
       <label>
-        Name<input name="name" type="text" required />
+        Name<input name="name" type="text" autoComplete="name" maxLength={150} required />
       </label>
       <div className="form-pair">
         <label>
-          Email<input name="email" type="email" required />
+          Email<input name="email" type="email" autoComplete="email" maxLength={254} required />
         </label>
         <label>
-          Phone<input name="phone" type="tel" required />
+          Phone<input name="phone" type="tel" autoComplete="tel" maxLength={30} required />
         </label>
       </div>
+      <label>
+        Remarks (optional)
+        <textarea name="remarks" rows={3} maxLength={2000} placeholder="Anything you would like us to know? Plain text only." />
+      </label>
       <label className="consent-label">
         <input name="consent" type="checkbox" />
         <span>Also create a website account for me. I'll set my own password by email.</span>
       </label>
       {error ? <p className="field-error">{error}</p> : null}
-      <button type="submit" className="button button-light submit-button" disabled={status === 'submitting'}>
+      <SpamCheck verification={turnstile} />
+      <button type="submit" className="button button-light submit-button" disabled={status === 'submitting' || !turnstile.isVerified}>
         {status === 'submitting' ? 'Registering…' : 'Register'}
       </button>
     </form>

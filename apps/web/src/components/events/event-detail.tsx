@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
-import { ArrowLeft, Calendar, Clock, MapPin, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Calendar, Clock, MapPin, ExternalLink, ChevronDown } from 'lucide-react';
 import type { EventItem } from '@/lib/events';
 import { formatEventDate, formatEventTime, isPast } from '@/lib/events';
 import { RegisterForm } from '@/components/events/register-form';
@@ -8,6 +9,7 @@ import { ShareButtons } from '@/components/events/share-buttons';
 
 export function EventDetail({ event }: { event: EventItem }) {
   const past = isPast(event);
+  const [questionOpen, setQuestionOpen] = useState(false);
 
   return (
     <div className="section-rail event-detail">
@@ -70,10 +72,10 @@ export function EventDetail({ event }: { event: EventItem }) {
             ) : (
               <RegisterForm eventId={event.id} />
             )}
-          </div>
-          <div>
-            <h3 style={{ fontSize: 20, fontWeight: 500, marginBottom: 14 }}>Ask a question</h3>
-            <QuestionForm eventId={event.id} />
+            <details className="event-question" onToggle={(e) => setQuestionOpen(e.currentTarget.open)}>
+              <summary>Have a question? <ChevronDown size={16} aria-hidden="true" /></summary>
+              {questionOpen ? <QuestionForm eventId={event.id} /> : null}
+            </details>
           </div>
         </div>
       </div>

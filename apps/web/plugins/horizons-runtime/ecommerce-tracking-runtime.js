@@ -17,7 +17,6 @@
 		remove_from_cart: 'RemoveFromCart',
 	};
 
-	const pendingPixelEvents = [];
 	let isMetaPixelLoaded = false;
 	let consent = null;
 
@@ -112,9 +111,9 @@
 		}
 	};
 
-	// Google Analytics gets every event at once: its consent state, set in the page head, decides what it may store.
+	// Do not send or queue events before the visitor grants the relevant category.
 	const track = (eventName, payload) => {
-		if (config.googleAnalyticsId && window.gtag) {
+		if (consent?.analytics && config.googleAnalyticsId && window.gtag) {
 			window.gtag('event', eventName, payload);
 		}
 
@@ -122,14 +121,13 @@
 			return;
 		}
 
-		if (!consent) {
-			pendingPixelEvents.push([eventName, payload]);
-		} else if (consent.marketing) {
+		if (consent?.marketing && navigator.globalPrivacyControl !== true) {
 			sendToMetaPixel(eventName, payload);
 		}
 	};
 
 	const trackLastPurchase = () => {
+		if (!consent?.analytics && !consent?.marketing) return;
 		const value = readCookie(LAST_PURCHASE_COOKIE);
 
 		if (!value) {
@@ -167,20 +165,14 @@
 	};
 
 	const applyConsent = (categories) => {
-		const isFirstDecision = !consent;
-
-		consent = { marketing: categories.includes('marketing') };
+		consent = { analytics: categories.includes('analytics'), marketing: navigator.globalPrivacyControl !== true && categories.includes('marketing') };
 
 		if (consent.marketing && config.metaPixelId && !isMetaPixelLoaded) {
 			isMetaPixelLoaded = true;
 			loadMetaPixel(config.metaPixelId);
 		}
 
-		const pending = isFirstDecision ? pendingPixelEvents.splice(0) : [];
-
-		if (consent.marketing) {
-			pending.forEach(([eventName, payload]) => sendToMetaPixel(eventName, payload));
-		}
+		trackLastPurchase();
 	};
 
 	const init = () => {

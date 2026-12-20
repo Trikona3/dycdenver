@@ -1,0 +1,6 @@
+Mode: built-in image editor
+Edit target: om-yoga-denver-logo-transparent.png
+Output: om-yoga-denver-logo-main-upright.png
+Transparent background: true
+
+Use case: precise-object-edit. Edit target: the attached transparent main Om Yoga Denver logo. Make exactly two edits: (1) completely remove the long bright horizontal flash/light streak and its glow BELOW the tagline; (2) change the tagline "Promoting Dharma in Daily Life" from slanted italic letters to clean UPRIGHT, regular Roman serif letters with NO italic slant. Keep that exact text and capitalization, centered under "Om Yoga Denver", in matching gold. Keep the small short decorative rules on either side of the tagline. Preserve the entire meditation figure, Om symbol, lotus petals, circular arch, top arch light, large "Om Yoga Denver" lettering, gold colors, proportions, and all other retained design details. Do not turn the image into a line sketch: this is the full/main logo. Preserve actual transparent alpha everywhere the source is transparent, including the empty background, inside the arch, and the negative spaces in and around the figure and petals. Do not add a colored background or opaque fills. No new decorations, no underline beneath the tagline, no bottom glow or flash. Frame the result closely with modest transparent padding. Single final PNG asset.

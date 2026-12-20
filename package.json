@@ -4,6 +4,8 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
+    "test:security": "node --test tests/submission-security.test.mjs",
+    "test:privacy": "node --test tests/privacy-consent.test.mjs",
     "setup": "bun install",
     "dev": "concurrently --kill-others --raw \"npm run dev --prefix apps/web\" \"npm run dev --prefix apps/pocketbase\"",
     "build": "concurrently --raw \"npm run build --prefix apps/web\"",
