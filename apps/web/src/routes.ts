@@ -11,5 +11,6 @@ export default [
 	route('robots.txt', 'routes/robots.txt.ts'),
 	route('api/health', 'routes/api.health.ts'),
 	route('api/submit', 'routes/api.submit.ts'),
+	route('api/admin', 'routes/api.admin.ts'),
 	route('api/*', 'routes/api.$.ts'),
 ] satisfies RouteConfig;

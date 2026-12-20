@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "om-yoga-denver",
+  "main": "dist/apps/web/server/index.js",
+  "account_id": "a9b85f6547d60637cc6a990b3fd0b4b7",
+  "compatibility_date": "2026-12-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "dycdenver.org/*", "zone_name": "dycdenver.org" },
+    { "pattern": "www.dycdenver.org/*", "zone_name": "dycdenver.org" }
+  ],
+  "d1_databases": [
+    {
+      "binding": "SUBMISSIONS",
+      "database_name": "om-yoga-denver-submissions",
+      "database_id": "d66e454b-2840-4b5c-ba5e-4221d1cc2eaf"
+    }
+  ],
+  "assets": {
+    "directory": "dist/apps/web/client",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "vars": {
+    "NODE_ENV": "production",
+    "WEBSITE_DOMAIN": "dycdenver.org",
+    "POCKETBASE_URL": "https://dycdenver.org/hcgi/platform"
+  },
+  "observability": { "enabled": true }
+}

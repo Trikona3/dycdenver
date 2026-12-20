@@ -4,6 +4,8 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
+    "build:cloudflare": "npm run build:cloudflare --prefix apps/web",
+    "deploy:cloudflare": "npm run build:cloudflare && npx wrangler@4.176.0 deploy",
     "test:security": "node --test tests/submission-security.test.mjs",
     "test:privacy": "node --test tests/privacy-consent.test.mjs",
     "setup": "bun install",

@@ -5,13 +5,13 @@
  * a single page load fans out into many requests and would exhaust the window
  * immediately.
  *
- * `rate-limiter-flexible` does the counting and `ipaddr.js` parses the address.
+ * Request-driven memory windows do the counting and `ipaddr.js` parses the address.
  * What is left here is deciding which caller a request belongs to: the proxy's
  * `X-Real-IP`, with IPv6 grouped by /56 so a caller cannot rotate addresses for
  * a fresh window.
  */
 import ipaddr from 'ipaddr.js';
-import { RateLimiterMemory, RateLimiterRes } from 'rate-limiter-flexible';
+import { RateLimiterMemory, RateLimiterRes } from '@/lib/memory-rate-limiter.server';
 
 const MS_PER_SECOND = 1000;
 const WINDOW_SECONDS = 5 * 60;

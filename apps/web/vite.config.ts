@@ -42,6 +42,13 @@ export default defineConfig({
 		port: 3000,
 		host: '::',
 		hmr: { overlay: false },
+		proxy: {
+			'/hcgi/platform': {
+				target: process.env.POCKETBASE_URL || 'http://127.0.0.1:8090',
+				changeOrigin: true,
+				rewrite: requestPath => requestPath.replace(/^\/hcgi\/platform/, ''),
+			},
+		},
 		cors: { origin: AllowedEditorOrigins },
 		headers: {
 			'Cross-Origin-Embedder-Policy': 'credentialless',
@@ -73,7 +80,7 @@ export default defineConfig({
 		ssr: {
 			build: {
 				rollupOptions: {
-					input: 'server/app.ts',
+					input: process.env.CLOUDFLARE_BUILD === '1' ? 'server/cloudflare.ts' : 'server/app.ts',
 				},
 			},
 		},

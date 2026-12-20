@@ -24,3 +24,5 @@ coverage/
 .react-router/
 package-lock.json
 *.log
+.wrangler/
+.dev.vars*

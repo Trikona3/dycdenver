@@ -5,11 +5,13 @@ import { verifyTurnstile } from '@/lib/turnstile.server';
 import { programmes } from '@/data/programmes';
 import { REGISTRATION_CONSENT } from '@/lib/registration-consent';
 import { createSubmissionSchema } from '@/lib/submission-validation';
+import { submissionDbFrom, saveSubmission } from '@/lib/submission-store.server';
+import { pocketbasePublic } from '@/lib/pocketbase-public.server';
 
 const schema = createSubmissionSchema(programmes.map(item => item.title));
 const allowSubmission = createRateLimiter({ maxRequests: 5, windowSeconds: 600 });
 
-const submitAction = withApi(async ({ request }) => {
+const submitAction = withApi(async ({ request, context }) => {
   if (request.method !== 'POST') return apiError(405, 'Method not allowed');
   if (!await allowSubmission(clientIdentifier(request))) {
     return json({ error: 'Too many requests. Please wait a few minutes and try again.' }, {
@@ -29,7 +31,13 @@ const submitAction = withApi(async ({ request }) => {
     consentText: JSON.stringify(REGISTRATION_CONSENT),
     consentRecordedAt: new Date().toISOString(),
   } : data;
-  const record = await pocketbaseAdmin.createRecord<{ id: string }>(collection, recordData);
+  const db = submissionDbFrom(context);
+  if (db && 'event' in data) {
+    await pocketbasePublic(request).getRecord('events', data.event);
+  }
+  const record = db
+    ? await saveSubmission(db, collection, recordData)
+    : await pocketbaseAdmin.createRecord<{ id: string }>(collection, recordData);
   return json({ ok: true, id: record.id });
 });
 

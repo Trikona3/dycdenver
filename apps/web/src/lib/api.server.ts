@@ -35,6 +35,7 @@ const SECURITY_HEADERS: Record<string, string> = {
 export type ApiArgs = {
 	request: Request;
 	params: Record<string, string | undefined>;
+	context?: unknown;
 };
 
 type ApiHandler = (args: ApiArgs) => unknown;

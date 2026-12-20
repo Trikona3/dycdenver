@@ -4,6 +4,16 @@ import pb from '@/lib/pocketbase-client';
 import type { EventItem, EventType } from '@/lib/events';
 import { formatEventDate } from '@/lib/events';
 
+async function adminRequest(payload: Record<string, unknown>) {
+  const response = await fetch('/api/admin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: pb.authStore.token },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw new Error('Could not complete the administrative request.');
+  return response.json();
+}
+
 type Registration = {
   id: string;
   name: string;
@@ -156,11 +166,11 @@ export function AdminPanel() {
     setEvents(list as unknown as EventItem[]);
   }
   async function loadRegs() {
-    const list = await pb.collection('registrations').getFullList({ sort: '-created', expand: 'event' });
+    const { items: list } = await adminRequest({ operation: 'list', collection: 'registrations' });
     setRegs(list as unknown as Registration[]);
   }
   async function loadQuestions() {
-    const list = await pb.collection('event_questions').getFullList({ sort: '-created', expand: 'event' });
+    const { items: list } = await adminRequest({ operation: 'list', collection: 'event_questions' });
     setQuestions(list as unknown as Question[]);
   }
 
@@ -177,12 +187,12 @@ export function AdminPanel() {
 
   async function deleteEvent(id: string) {
     if (!confirm('Delete this event? Registrations and questions linked to it will also be removed.')) return;
-    await pb.collection('events').delete(id);
+    await adminRequest({ operation: 'delete_event', id });
     loadEvents();
   }
 
   async function submitAnswer(id: string) {
-    await pb.collection('event_questions').update(id, { answer: answerText, answered: true });
+    await adminRequest({ operation: 'answer', id, answer: answerText });
     setAnswerFor(null);
     setAnswerText('');
     loadQuestions();
