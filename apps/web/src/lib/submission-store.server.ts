@@ -32,4 +32,3 @@ export async function saveSubmission(db: SubmissionDb, collection: string, data:
 	return { id };
 }
 import { createContext, type RouterContextProvider } from 'react-router';
-
