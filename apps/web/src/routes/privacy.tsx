@@ -29,7 +29,7 @@ export default function Privacy() {
 
       <section id="updates" aria-labelledby="event-updates-heading">
         <h2 id="event-updates-heading">Event updates by email or text</h2>
-        <p>The registration form offers separate, optional choices for future event and programme updates by email and text. Both are unchecked by default. Registering for details does not require either choice. We store the choices, the consent wording and the time they were recorded so the team can honor your preferences.</p>
+        <p>The registration form offers separate, optional choices for future event and programme updates by email and text. Both are selected by default; you can untick either before registering. Registering for details does not require either choice. We store the choices, the consent wording and the time they were recorded so the team can honor your preferences.</p>
         <p>If you choose text updates, your phone number is required. Messages may be automated; frequency varies and message and data rates may apply. Reply STOP to unsubscribe or HELP for assistance when receiving texts. You can also withdraw either choice by emailing <a href={`mailto:${contactEmail}`}>{contactEmail}</a>. Marketing emails must include an unsubscribe method.</p>
       </section>
 

@@ -1,4 +1,4 @@
-import { ArrowUpRight, CheckCircle2, ChevronDown } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { programmes } from '@/data/programmes';
 import { useFormSubmission, type FormValues } from '@/hooks/use-form-submission';
 import { SpamCheck } from '@/components/spam-check';
@@ -32,29 +32,27 @@ async function registerForDetails(values: FormValues) {
 
 export function Contact({ programme, onProgrammeChange }: { programme: string; onProgrammeChange: (value: string) => void }) {
   const form = useFormSubmission({ submit: registerForDetails });
-  const [emailUpdates, setEmailUpdates] = useState(false);
-  const [smsUpdates, setSmsUpdates] = useState(false);
-  const updatesSummary = emailUpdates && smsUpdates ? 'Email and text selected'
-    : emailUpdates ? 'Email selected' : smsUpdates ? 'Text selected' : 'Choose email or text updates';
+  const [emailUpdates, setEmailUpdates] = useState(true);
+  const [smsUpdates, setSmsUpdates] = useState(true);
 
   return (
-    <section id="connect" className="contact registration-section section-rail" aria-labelledby="register-heading">
+    <section className="contact registration-section section-rail" aria-labelledby="register-heading">
       <div className="contact-copy registration-visual">
         <span className="eyebrow">05 / TAKE THE NEXT STEP</span>
-        <h2 id="register-heading">Your next step.<br /><span>A little more clarity.</span></h2>
+        <h2 id="register-heading">Your next step.{' '}<br /><span>A little more clarity.</span></h2>
         <p>Register for programme details, schedules and a practice that fits your life.</p>
         <figure className="registration-photo">
           <img {...images.music} alt="A woman meditating with headphones beside a candle and singing bowl" width={1280} height={832} sizes="(min-width: 900px) 45vw, 90vw" loading="lazy" />
           <figcaption>Make room for a moment of stillness.</figcaption>
         </figure>
       </div>
-      <div className="contact-form-wrap">
+      <div id="connect" className="contact-form-wrap">
         {form.isSuccess ? (
           <div className="form-success" role="status">
             <CheckCircle2 size={36} strokeWidth={1.5} />
             <h3>You’re registered for details.</h3>
             <p>Thank you for your interest. We’ve received your details and will be in touch with more information.</p>
-            <button className="text-link" type="button" onClick={() => { setEmailUpdates(false); setSmsUpdates(false); form.reset(); }}>
+            <button className="text-link" type="button" onClick={() => { setEmailUpdates(true); setSmsUpdates(true); form.reset(); }}>
               Register another interest <ArrowUpRight size={16} />
             </button>
           </div>
@@ -102,25 +100,15 @@ export function Contact({ programme, onProgrammeChange }: { programme: string; o
               <input name="consent" type="checkbox" required value="true" />
               <span>{REGISTRATION_CONSENT.request} <a href="/privacy#registration">How we use your information</a></span>
             </label>
-            <details className="registration-updates">
-              <summary>
-                <span className="updates-heading">
-                  <span className="updates-title">Event updates <span className="updates-optional">(optional)</span></span>
-                  <span className="updates-description">{updatesSummary}</span>
-                </span>
-                <span className="updates-action">
-                  <span className="updates-show">Show options</span>
-                  <span className="updates-hide">Hide options</span>
-                  <ChevronDown size={18} aria-hidden="true" />
-                </span>
-              </summary>
-              <fieldset>
-                <legend>Choose how you’d like to hear from us</legend>
+            <fieldset className="registration-updates">
+                <legend>Event updates <span className="updates-optional">(optional)</span></legend>
                 <label><input name="emailUpdates" type="checkbox" value="true" checked={emailUpdates} onChange={event => setEmailUpdates(event.target.checked)} /><span>{REGISTRATION_CONSENT.emailUpdates}</span></label>
                 <label><input name="smsUpdates" type="checkbox" value="true" checked={smsUpdates} onChange={event => setSmsUpdates(event.target.checked)} /><span>{REGISTRATION_CONSENT.smsUpdates}</span></label>
-                <p className="registration-sms-disclosure">{REGISTRATION_CONSENT.smsDisclosure} <a href="/privacy#updates">Update preferences</a></p>
-              </fieldset>
-            </details>
+                <details className="registration-update-details">
+                  <summary>Choose how you’d like to hear from us</summary>
+                  <p className="registration-sms-disclosure">{REGISTRATION_CONSENT.smsDisclosure} <a href="/privacy#updates">Update preferences</a></p>
+                </details>
+            </fieldset>
             {form.isError && (
               <p className="field-error" role="alert">
                 {form.errorStatus === 429

@@ -38,7 +38,7 @@ If the project has an `apps/api` folder, also set `CORS_ORIGIN` in `.env` to
 ## 4. Start the site
 
 ```sh
-npx dotenv-cli --no-expand -e .env -- npm run dev
+npm.cmd run dev
 ```
 
 On macOS or Linux you can load `.env` with your shell instead:
@@ -47,6 +47,11 @@ On macOS or Linux you can load `.env` with your shell instead:
 set -a; . ./.env; set +a
 npm run dev
 ```
+
+On Windows PowerShell use `npm.cmd` to avoid the blocked `npm.ps1` wrapper. The
+development launcher loads the root `.env`, starts the bundled PocketBase executable
+from `apps/pocketbase`, and loads the web app's `.env` for verification keys.
+On macOS/Linux use `npm run dev`.
 
 Then open http://localhost:3000.
 
@@ -69,7 +74,7 @@ Cloudflare's test keys can be used explicitly for local development only; they d
 
 The privacy notice is at `/privacy`, with working links from the registration form and footer. Public privacy and event-update support goes to `info@dycdenver.org`, as confirmed by the owner. The bottom cookie banner offers equal accept/reject options, category settings and persistent footer controls. Optional tracking stays off until permission is given. Global Privacy Control disables marketing even if a legacy cookie granted it. Revocation removes known first-party tracking cookies and reloads to stop previously loaded tracking scripts. Essential Cloudflare verification remains available when optional cookies are rejected.
 
-The compact registration form reuses the existing private `enquiries` collection. The phone field is optional unless text updates are selected. Separate email/text permissions start unchecked; consent wording, version and server timestamp are saved with new requests. Older requests do not acquire marketing permission. Apply all PocketBase migrations before deploying. This change records update preferences; it does not connect a bulk-email or SMS sending service.
+The compact registration form reuses the existing private `enquiries` collection. The phone field is optional unless text updates are selected. Separate email/text choices start checked, as requested by the owner, and remain visible so visitors can untick either before submitting; consent wording, version and server timestamp are saved with new requests. Older requests do not acquire marketing permission. Apply all PocketBase migrations before deploying. This change records update preferences; it does not connect a bulk-email or SMS sending service.
 
 Run `npm run test:privacy` for cookie consent and script-gating regression checks, plus `npm run lint`, `npm run typecheck` and `npm run build`.
 
