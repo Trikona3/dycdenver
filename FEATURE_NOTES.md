@@ -44,7 +44,7 @@ Related release entry: RELEASE_NOTES.md, CF-001.
 
 Date: 2026-12-30 (America/Denver)
 
-Status: Configuration inspected; activation blocked by account permissions and the incoming-mail decision.
+Status: Hostinger mailbox retained by user decision; activation blocked by account permissions.
 
 - Inspect existing mail settings and available Cloudflare permissions without exposing credentials.
 - Configure the existing Cloudflare Email Sending integration for the established sender info@dycdenver.org if the account and domain are authorized. Do not rotate AUTH_SECRET or change account credentials.
@@ -56,10 +56,25 @@ Execution result:
 - Confirmed the existing Worker integration uses MAIL_FROM=info@dycdenver.org and an optional EMAIL binding. No alternate mail-provider credentials are configured in the current environment.
 - Current Wrangler OAuth scopes cover Workers, routes and D1, but not email administration or DNS edits. The sending-subdomains, Email Routing settings, destination-address and DNS-record reads all returned HTTP 403 authentication errors.
 - Sender-domain onboarding and authorization cannot be verified or completed with this login. The runtime binding was left absent, retaining the existing explicit unavailable response for account mail instead of claiming mail is operational.
-- Incoming MX records remain absent. Asked the user whether to retain a Hostinger mailbox or forward to a specified inbox; that decision is pending.
+- User confirmed that incoming info@dycdenver.org mail must stay with the existing Hostinger mailbox. Do not enable Cloudflare incoming forwarding or replace the mailbox.
 - Added the exact remaining onboarding and sender-binding configuration to CLOUDFLARE.md. No email was sent, paid plan changed, mail DNS changed or secret rotated.
 
 Related release entry: RELEASE_NOTES.md, CF-002.
+
+### Planned Hostinger mailbox follow-up
+
+- Recheck public MX, SPF and DKIM records and the current DNS API access.
+- Confirm the applicable Hostinger Mail DNS settings from the existing public records and official provider documentation before preparing records for restoration.
+- Restore only verified missing mail records if authorized DNS access is available. Keep the Cloudflare website and KrishnArjuna mappings unchanged.
+- Record the result and any access blocker in both notes, then commit the documentation update locally.
+
+Hostinger follow-up result:
+
+- Rechecked public DNS: no MX records, no standard hostingermail-a/b/c DKIM CNAMEs, apex SPF v=spf1 -all, and existing strict DMARC policy.
+- Cloudflare DNS record access still returns HTTP 403. No live mail records or mailbox settings were changed.
+- Added the documented standard Hostinger Mail MX/SPF/DKIM values to CLOUDFLARE.md for review, with hPanel confirmation required before applying because a Hostinger-sold Titan mailbox uses different values. Existing public records do not identify the active mailbox product.
+- Hostinger mailbox retention is decided. Remaining requirements are authorized DNS-edit access and confirmation of the mailbox's provider-specific records in hPanel. The outgoing Cloudflare sender onboarding remains a separate pending item.
+- Hostinger mailbox decision, DNS findings and prepared repair instructions are recorded in this local documentation commit. No application code or production deployment changed in this follow-up.
 
 ## CF-003: Commit the Cloudflare migration
 

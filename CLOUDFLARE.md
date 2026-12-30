@@ -87,11 +87,35 @@ The binding has deliberately not been enabled before sender onboarding can be
 verified. Validate delivery to a recipient selected by the user; do not trigger
 password resets or verification messages for existing members as a setup test.
 
-Incoming mail is still unconfigured: public DNS has no MX records. Confirm
-whether to restore an existing Hostinger mailbox or use Cloudflare forwarding
-to a user-specified, verified destination before adding MX/routing records.
-Do not guess a recipient, restore obsolete website records, or use a catch-all
-without a specific request. Website custom domains and KrishnArjuna stay intact.
+Incoming mail must stay with the existing Hostinger mailbox, as confirmed by
+the user on 2026-12-30. Do not enable Cloudflare incoming forwarding or migrate
+the mailbox. Cloudflare remains the DNS and website provider.
+
+The follow-up public DNS check found no MX records, no standard Hostinger DKIM
+CNAMEs, and the apex SPF policy v=spf1 -all. The existing DMARC policy is
+v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s;. DNS API access still returns
+HTTP 403; none of these records has been changed.
+
+For standard Hostinger Mail, the provider documents these records:
+
+| Type | Name | Priority | Target/value |
+| --- | --- | --- | --- |
+| MX | @ | 5 | mx1.hostinger.com |
+| MX | @ | 10 | mx2.hostinger.com |
+| TXT | @ | - | v=spf1 include:_spf.mail.hostinger.com ~all |
+| CNAME | hostingermail-a._domainkey | - | hostingermail-a.dkim.mail.hostinger.com |
+| CNAME | hostingermail-b._domainkey | - | hostingermail-b.dkim.mail.hostinger.com |
+| CNAME | hostingermail-c._domainkey | - | hostingermail-c.dkim.mail.hostinger.com |
+
+Source: [Hostinger Mail manual DNS setup](https://www.hostinger.com/support/8671319-set-up-a-domain-for-hostinger-email-manually/).
+These are prepared values, not an applied configuration. First confirm the
+mailbox service in Hostinger hPanel > Emails > Mailboxes > Domain settings;
+Hostinger-sold Titan mailboxes use different DNS values. Set mail CNAMEs to
+DNS-only in Cloudflare. Replace/merge the existing SPF record rather than
+adding a second SPF record. Leave the existing DMARC policy unchanged. Retain
+the existing mailbox account and messages, website custom domains and
+KrishnArjuna mapping. Once authorized DNS access is available, apply the
+provider-confirmed values and verify DNS and mailbox delivery.
 
 ## Local development and checks
 

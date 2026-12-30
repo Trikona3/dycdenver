@@ -39,7 +39,11 @@ Status: Configuration inspected; activation blocked on 2026-12-30.
 - Confirm the intended incoming mailbox or forwarding destination before adding mail DNS.
 - Validate configuration and record remaining provider or permission requirements without sending unsolicited mail.
 
-Execution result: The available Cloudflare login lacks email-administration and DNS-edit access; corresponding API reads return HTTP 403. Sender onboarding could not be verified. Incoming mailbox/forwarding choice is pending. CLOUDFLARE.md now contains the remaining setup steps and exact sender-binding snippet. No mail DNS, live binding, plan, secrets or message delivery were changed. Feature details: FEATURE_NOTES.md, CF-002.
+Execution result: The available Cloudflare login lacks email-administration and DNS-edit access; corresponding API reads return HTTP 403. Sender onboarding could not be verified. The user confirmed that the existing Hostinger mailbox must be retained; Cloudflare incoming forwarding is not requested. CLOUDFLARE.md contains the remaining outgoing sender setup steps and exact sender-binding snippet. No mail DNS, live binding, plan, secrets or message delivery were changed. Feature details: FEATURE_NOTES.md, CF-002.
+
+Planned Hostinger follow-up: Recheck public mail records and DNS access, identify the applicable Hostinger settings, restore verified missing mail DNS if access permits, then record results and commit the documentation locally.
+
+Hostinger follow-up result: The user chose to retain the existing Hostinger mailbox. Public DNS still lacks MX and standard Hostinger DKIM records; SPF is v=spf1 -all. DNS API access still returns HTTP 403, so no records were applied. Standard Hostinger Mail values and hPanel verification steps are prepared in CLOUDFLARE.md; the active mailbox product must be confirmed before applying them. Findings and instructions are recorded in this local documentation commit. Website and mailbox settings remain unchanged.
 
 ## Unreleased - CF-003: Migration source commit
 
