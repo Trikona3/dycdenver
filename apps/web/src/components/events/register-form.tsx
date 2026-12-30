@@ -16,9 +16,11 @@ function randomPassword(): string {
 export function RegisterForm({
   eventId,
   eventOptions,
+  onEventChange,
 }: {
   eventId?: string;
   eventOptions?: RegistrationOption[];
+  onEventChange?: (eventId: string) => void;
 }) {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
   const [error, setError] = useState('');
@@ -91,11 +93,16 @@ export function RegisterForm({
   }
 
   return (
-    <form className="contact-form" onSubmit={onSubmit}>
+    <form id="register" className="contact-form" onSubmit={onSubmit}>
       {eventOptions?.length ? (
         <label>
           Recitation date
-          <select name="event" defaultValue={eventId || eventOptions[0].eventId} required>
+          <select
+            name="event"
+            defaultValue={eventId || eventOptions[0].eventId}
+            onChange={event => onEventChange?.(event.target.value)}
+            required
+          >
             {eventOptions.map(option => (
               <option key={option.eventId} value={option.eventId}>{option.label}</option>
             ))}
@@ -107,7 +114,6 @@ export function RegisterForm({
           Registration is only for those reciting with the team. All devotees are welcome to chant with us without registering.
         </p>
       ) : null}
-    <form id="register" className="contact-form" onSubmit={onSubmit}>
       <label>
         Name<input name="name" type="text" autoComplete="name" maxLength={150} required />
       </label>

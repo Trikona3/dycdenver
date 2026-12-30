@@ -15,6 +15,7 @@ const popupDismissalKey = 'gita-parayanam-january-2027-dismissed';
 
 export function GitaParayanamPopup({ events }: { events: EventItem[] }) {
   const [open, setOpen] = useState(false);
+  const [selectedEventId, setSelectedEventId] = useState('');
 
   useEffect(() => {
     if (Date.now() >= Date.UTC(2027, 0, 15, 3, 15)) return;
@@ -40,8 +41,12 @@ export function GitaParayanamPopup({ events }: { events: EventItem[] }) {
     }
   }
 
-  const eventOptions = events
-    .filter(event => !isPast(event))
+  const upcomingEvents = events.filter(event => !isPast(event));
+  const selectedEvent = upcomingEvents.find(event => event.id === selectedEventId)
+    || upcomingEvents[0]
+    || events[0];
+  const imageUrl = selectedEvent?.imageUrl || '/gita-parayanam-krishna-arjuna.svg';
+  const eventOptions = upcomingEvents
     .map(event => ({ eventId: event.id, label: formatGitaRegistrationOption(event) }));
 
   return (
@@ -49,8 +54,8 @@ export function GitaParayanamPopup({ events }: { events: EventItem[] }) {
       <DialogContent className="gita-dialog">
         <div className="gita-dialog-art">
           <img
-            src="/gita-parayanam-krishna-arjuna.svg"
-            alt="Krishna guiding Arjuna's chariot on the battlefield of the Bhagavad Gita"
+            src={imageUrl}
+            alt={selectedEvent?.title || 'Bhagavad Gita Parayanam'}
           />
           <span>BHAGAVAD GITA PARAYANAM</span>
         </div>
@@ -77,7 +82,11 @@ export function GitaParayanamPopup({ events }: { events: EventItem[] }) {
           </ul>
           <p className="gita-dialog-location"><MapPin size={16} aria-hidden="true" /> Sai Baba Temple</p>
           {eventOptions.length ? (
-            <RegisterForm eventOptions={eventOptions} />
+            <RegisterForm
+              eventId={selectedEvent?.id}
+              eventOptions={eventOptions}
+              onEventChange={setSelectedEventId}
+            />
           ) : (
             <>
               <p className="gita-registration-note">

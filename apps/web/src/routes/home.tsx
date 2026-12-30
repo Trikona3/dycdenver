@@ -9,21 +9,28 @@ import { Community } from '@/components/home/community';
 import { Faq } from '@/components/home/faq';
 import { Contact } from '@/components/home/contact';
 import { GitaParayanamPopup } from '@/components/events/gita-parayanam-popup';
-import { pocketbasePublic } from '@/lib/pocketbase-public.server';
-import { getJanuaryGitaParayanamEvents, type EventItem } from '@/lib/events';
+import { Upcoming } from '@/components/home/upcoming';
+import { Volunteer } from '@/components/home/volunteer';
+import { EventCalendar } from '@/components/events/event-calendar';
+import { EventsPage } from '@/components/events/events-page';
+import { listPublicEvents } from '@/lib/events.server';
+import { getJanuaryGitaParayanamEvents, isPast } from '@/lib/events';
 
 export async function loader({ request }: Route.LoaderArgs) {
+  const now = new Date();
+  const today = now.toISOString();
   try {
-    const pb = pocketbasePublic(request);
-    const result = await pb.listRecords<EventItem>('events', {
-      perPage: 500,
-      sort: 'date',
-      filter: pb.filter('title ~ {:title}', { title: 'Srimad Bhagavad Gita Parayanam' }),
-    });
-    return { gitaEvents: getJanuaryGitaParayanamEvents(result.items) };
+    const events = await listPublicEvents(request);
+    return {
+      events,
+      today,
+      upcoming: events.filter(event => event.type === 'class' && !isPast(event, now)).slice(0, 3),
+      scheduleUnavailable: false,
+      gitaEvents: getJanuaryGitaParayanamEvents(events),
+    };
   } catch (error) {
-    console.error('Unable to load January Gita Parayanam dates for the homepage popup.', error);
-    return { gitaEvents: [] };
+    console.error('Unable to load events for the homepage.', error);
+    return { events: [], today, upcoming: [], scheduleUnavailable: true, gitaEvents: [] };
   }
 }
 
