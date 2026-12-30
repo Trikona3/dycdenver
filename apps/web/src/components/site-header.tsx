@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, UserRound, X } from 'lucide-react';
 import { Logo } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { useAuth } from '@/hooks/use-auth';
 
 const NAV_LINKS = [
   { href: '/', label: 'Home' },
@@ -16,6 +17,7 @@ const NAV_LINKS = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const { user, isLoading } = useAuth();
 
   const close = () => setOpen(false);
 
@@ -31,6 +33,17 @@ export function SiteHeader() {
         ))}
       </nav>
 
+      <div className="site-account-actions">
+        {!isLoading && (user ? (
+          <a className="account-entry" href="/account" onClick={close}>
+            <UserRound size={16} aria-hidden="true" /><span>My events</span>
+          </a>
+        ) : (
+          <a className="account-entry" href="/login" onClick={close}>
+            <UserRound size={16} aria-hidden="true" /><span>Sign in</span>
+          </a>
+        ))}
+      </div>
       <ThemeToggle />
       <button
         className="menu-button"

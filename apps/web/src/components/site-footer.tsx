@@ -21,6 +21,9 @@ export function SiteFooter() {
         <nav className="footer-links" aria-label="Site information">
           <a href="/calendar">Calendar</a>
           <a href="/privacy">Privacy</a>
+          <a href="/login">Sign in</a>
+          <a href="/account">My events</a>
+          <a href="/signup">Create account</a>
           <button className="footer-cookie-settings" type="button" onClick={openCookiePreferences}>Cookies</button>
           <a href="/admin">Admin</a>
         </nav>

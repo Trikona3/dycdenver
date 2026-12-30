@@ -6,7 +6,7 @@ import { programmes } from '@/data/programmes';
 import { REGISTRATION_CONSENT } from '@/lib/registration-consent';
 import { createSubmissionSchema } from '@/lib/submission-validation';
 import { submissionDbFrom, saveSubmission } from '@/lib/submission-store.server';
-import { pocketbasePublic } from '@/lib/pocketbase-public.server';
+import { pocketbaseAsUser, pocketbasePublic } from '@/lib/pocketbase-public.server';
 import logger from '@/lib/logger.server';
 
 const schema = createSubmissionSchema(programmes.map(item => item.title));
@@ -27,7 +27,7 @@ const submitAction = withApi(async ({ request, context }) => {
   const { type, turnstileToken: _token, ...data } = submission;
   const collection = type === 'enquiry' ? 'enquiries' : type === 'registration' ? 'registrations' : 'event_questions';
   // These collections reject direct public writes. Only this validated route creates submissions.
-  const recordData = type === 'enquiry' ? {
+  const recordData: Record<string, unknown> = type === 'enquiry' ? {
     ...data,
     consentVersion: REGISTRATION_CONSENT.version,
     consentText: JSON.stringify(REGISTRATION_CONSENT),
@@ -35,6 +35,13 @@ const submitAction = withApi(async ({ request, context }) => {
   } : data;
   const db = submissionDbFrom(context);
   if (submission.type === 'registration') {
+    const authorization = request.headers.get('authorization');
+    if (authorization) {
+      const token = authorization.replace(/^Bearer\s+/i, '').trim();
+      const auth = await pocketbaseAsUser(request, token);
+      if (!auth) return apiError(401, 'Please sign in again before registering with your account.');
+      recordData.accountId = auth.user.id;
+    }
     const publicClient = pocketbasePublic(request);
     await Promise.all(submission.event.map(eventId => publicClient.getRecord('events', eventId)));
   } else if (submission.type === 'question') {
@@ -58,6 +65,8 @@ const submitAction = withApi(async ({ request, context }) => {
       logger.error('Registration confirmation email failed', error instanceof Error ? error.stack : error);
       return json({
         error: 'Your registration was saved, but the confirmation email could not be sent. Please contact us instead of submitting again.',
+        registrationSaved: true,
+        id: record.id,
       }, { status: 502 });
     }
   }

@@ -351,7 +351,7 @@ export function AdminPanel() {
                 </div>
                 <p style={{ color: 'var(--subtle)', lineHeight: 1.6, margin: 0 }}>{q.question}</p>
                 {q.answered && q.answer ? (
-                  <p style={{ color: 'var(--chalk)', lineHeight: 1.6, margin: 0, paddingTop: 8, borderTop: '1px solid var(--line)' }}>
+                  <p style={{ color: 'var(--chalk)', lineHeight: 1.6, margin: 0, paddingTop: 8 }}>
                     <strong>Answer:</strong> {q.answer}
                   </p>
                 ) : answerFor === q.id ? (

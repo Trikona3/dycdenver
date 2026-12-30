@@ -8,6 +8,7 @@
     "deploy:cloudflare": "npm run build:cloudflare && npx wrangler@4.176.0 deploy",
     "test:security": "node --test tests/submission-security.test.mjs",
     "test:privacy": "node --test tests/privacy-consent.test.mjs",
+    "test:dashboard": "npm run build:cloudflare && node --test tests/member-events.test.mjs tests/member-dashboard-api.test.mjs",
     "setup": "bun install",
     "dev": "node --env-file-if-exists=.env scripts/dev.mjs",
     "build": "concurrently --raw \"npm run build --prefix apps/web\"",

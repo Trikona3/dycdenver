@@ -3,6 +3,8 @@ import { CheckCircle2 } from 'lucide-react';
 import { useTurnstile } from '@/hooks/use-turnstile';
 import { SpamCheck } from '@/components/spam-check';
 import pb from '@/lib/pocketbase-client';
+import { Link } from 'react-router';
+import { useAuth } from '@/hooks/use-auth';
 
 type RegistrationOption = { eventId: string; label: string };
 
@@ -25,6 +27,8 @@ export function RegisterForm({
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
   const [error, setError] = useState('');
   const [accountMsg, setAccountMsg] = useState('');
+  const [confirmationMsg, setConfirmationMsg] = useState('');
+  const { user } = useAuth();
   const turnstile = useTurnstile();
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -46,31 +50,42 @@ export function RegisterForm({
     setStatus('submitting');
     setError('');
     setAccountMsg('');
+    setConfirmationMsg('');
     try {
       const token = await turnstile.getToken();
       const response = await fetch('/api/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(pb.authStore.isValid ? { Authorization: `Bearer ${pb.authStore.token}` } : {}) },
         body: JSON.stringify({ type: 'registration', name, email, phone, remarks, event: selectedEvents, accountConsent: consent, gitaPledge, turnstileToken: token }),
       });
       if (!response.ok) {
         const result = await response.json().catch(() => null);
-        throw new Error(typeof result?.error === 'string' ? result.error : 'Registration failed. Please try again.');
+        if (result?.registrationSaved === true) {
+          setConfirmationMsg('Your registration is saved. The confirmation email could not be sent.');
+        } else {
+          throw new Error(typeof result?.error === 'string' ? result.error : 'Registration failed. Please try again.');
+        }
       }
       if (consent) {
-        // Create the account with a throwaway password, then immediately email
-        // a password-reset link so the registrant sets their own password.
+        let accountCreated = false;
         try {
           const pwd = randomPassword();
           await pb.collection('users').create({ email, password: pwd, passwordConfirm: pwd, name });
+          accountCreated = true;
+        } catch {
+          // The address may already have an account. A reset request does not
+          // reveal whether it exists, and does not change an existing password.
+        }
+        try {
           await pb.collection('users').requestPasswordReset(email);
           setAccountMsg(
-            'We created your website account. Check your email to set your own password.',
+            'If this email address has an account, look for a password-setup link in your inbox or spam folder.',
           );
         } catch {
-          await pb.collection('users').requestPasswordReset(email).catch(() => {});
           setAccountMsg(
-            'An account with your email already exists. We emailed you a link to set your password.',
+            accountCreated
+              ? 'Your account was created, but the password-setup email could not be requested. Your event registration is saved. Please use Forgot your password on the sign-in page later.'
+              : 'Your event registration is saved, but account setup could not be completed. Please use Forgot your password on the sign-in page if you already have an account.',
           );
         }
       }
@@ -89,7 +104,8 @@ export function RegisterForm({
       <div className="form-success">
         <CheckCircle2 size={40} />
         <h3>You're registered</h3>
-        <p>Thank you. We've recorded your registration and sent a confirmation email to your address.</p>
+        <p>{confirmationMsg || "Thank you. We've recorded your registration and sent a confirmation email to your address."}</p>
+        {user && <Link className="button button-light" to="/account">View my events</Link>}
         {accountMsg ? <p style={{ marginTop: 4 }}>{accountMsg}</p> : null}
       </div>
     );
@@ -110,11 +126,11 @@ export function RegisterForm({
       ) : null}
       {!eventOptions?.length && eventId ? <input name="event" type="hidden" value={eventId} /> : null}
       <label>
-        Name<input name="name" type="text" autoComplete="name" maxLength={150} required />
+        Name<input name="name" type="text" autoComplete="name" maxLength={150} defaultValue={user?.name || ''} required />
       </label>
       <div className="form-pair">
         <label>
-          Email<input name="email" type="email" autoComplete="email" maxLength={254} required />
+          Email<input name="email" type="email" autoComplete="email" maxLength={254} defaultValue={user?.email || ''} required />
         </label>
         <label>
           Phone<input name="phone" type="tel" autoComplete="tel" maxLength={30} required />
@@ -130,10 +146,10 @@ export function RegisterForm({
           <span>I pledge to be part of the Gita Movement.</span>
         </label>
       ) : null}
-      <label className="consent-label">
+      {!user && <label className="consent-label">
         <input name="consent" type="checkbox" />
         <span>Also create a website account for me. I'll set my own password by email.</span>
-      </label>
+      </label>}
       {error ? <p className="field-error">{error}</p> : null}
       <SpamCheck verification={turnstile} />
       <button type="submit" className="button button-light submit-button" disabled={status === 'submitting' || !turnstile.isVerified}>

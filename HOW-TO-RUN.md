@@ -57,6 +57,30 @@ Then open http://localhost:3000.
 
 ## Add programmes and events manually
 
+Visitors can create an account at `/signup` using their name, email and a password,
+without registering for an event. The sign-in page and footer link to account
+creation. Standalone signup uses `/api/signup`, spam verification and rate limits;
+the server creates only regular member accounts under PocketBase's public rules.
+Email ownership is not marked verified during signup. Visitors choose their own
+password, so account creation does not depend on password-reset email delivery.
+New signups are signed in and sent to `/account` when authentication succeeds;
+otherwise they receive a link to sign in manually. After signing in, members go
+to `/account` (My events); admin accounts go to `/admin`.
+The member dashboard shows upcoming and past registered events and a sign-out
+button. Registrations made while signed in are linked to the authenticated account
+on the server. Older guest registrations match only after the account's email has
+been verified. The private `/api/my-events` endpoint uses POST and never accepts a
+caller-supplied user ID or email to select registrations.
+
+Apply PocketBase migration `1798620000_registration_account.js` before deploying
+the dashboard or recording account-linked registrations. It adds an optional
+`accountId` field without changing existing collection access rules. Cloudflare
+registrations keep the same field in the existing private D1 payloads; no new D1
+table is required. The dashboard combines these with historical PocketBase records.
+Run `npm run test:dashboard` to build the Worker and test account isolation,
+event history, database matching, and account-linked registration. The integration
+test mocks all external services and does not send any email or create live users.
+
 Website administration is at `https://dycdenver.org/admin`; sign-in is at
 `https://dycdenver.org/login`. Admin access is enabled for `omyoga@dycdenver.org`.
 For the first sign-in, choose **Forgot your password?**, enter that email, and use

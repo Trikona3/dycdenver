@@ -67,8 +67,8 @@ test('server schemas reject malformed types, email, event IDs, empty checks and 
 });
 
 test('only approved fields reach the database; callers cannot add privileged fields', () => {
-  const parsed = schema.parse({ ...question, answer: 'Injected answer', answered: true, role: 'admin', id: 'forged' });
-  for (const field of ['answer', 'answered', 'role', 'id']) assert.equal(Object.hasOwn(parsed, field), false);
+  const parsed = schema.parse({ ...question, answer: 'Injected answer', answered: true, role: 'admin', id: 'forged', accountId: 'another-account' });
+  for (const field of ['answer', 'answered', 'role', 'id', 'accountId']) assert.equal(Object.hasOwn(parsed, field), false);
   assert.equal(schema.parse(enquiry).emailUpdates, false);
   assert.equal(schema.parse(enquiry).smsUpdates, false);
 });
