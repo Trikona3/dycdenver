@@ -5,16 +5,17 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createSubmissionSchema } from '../apps/web/src/lib/submission-validation.ts';
 
 const schema = createSubmissionSchema(['Gita']);
+const eventId = 'nju70ukzm7avpbj';
 const registration = {
   type: 'registration', name: "Meera O'Neil", email: 'meera@example.org',
-  phone: '(303) 555-0123', event: 'nju70ukzm7avpbj', turnstileToken: 'test-token',
+  phone: '(303) 555-0123', event: [eventId], turnstileToken: 'test-token',
 };
 const enquiry = {
   type: 'enquiry', name: 'Meera', email: 'meera@example.org',
   programme: 'Gita', message: 'Please share the details.', consent: true, turnstileToken: 'test-token',
 };
 const question = {
-  type: 'question', name: '', email: 'meera@example.org', event: registration.event,
+  type: 'question', name: '', email: 'meera@example.org', event: eventId,
   question: 'What is the schedule?', turnstileToken: 'test-token',
 };
 
@@ -23,6 +24,16 @@ test('remarks are optional, trimmed, and preserve ordinary multilingual text and
   assert.equal(schema.parse({ ...registration, remarks: '  नमस्ते — I’ll attend.\nThank you!  ' }).remarks, 'नमस्ते — I’ll attend.\nThank you!');
   assert.equal(schema.safeParse({ ...registration, remarks: 'x'.repeat(2000) }).success, true);
   assert.equal(schema.safeParse({ ...registration, remarks: 'x'.repeat(2001) }).success, false);
+});
+
+test('registrations accept one or both distinct event IDs and default the pledge to false', () => {
+  const secondEventId = 'abcdefghijklmn0';
+  assert.deepEqual(schema.parse(registration).event, [eventId]);
+  assert.equal(schema.parse(registration).gitaPledge, false);
+  assert.deepEqual(schema.parse({ ...registration, event: [eventId, secondEventId], gitaPledge: true }).event, [eventId, secondEventId]);
+  for (const events of [[], [eventId, eventId], [eventId, 'abcdefghijklmn0', 'bcdefghijklmn01']]) {
+    assert.equal(schema.safeParse({ ...registration, event: events }).success, false);
+  }
 });
 
 test('HTML, script tags, event handlers and control characters are rejected in every free-text field', () => {

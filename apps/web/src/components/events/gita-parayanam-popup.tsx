@@ -15,7 +15,6 @@ const popupDismissalKey = 'gita-parayanam-january-2027-dismissed';
 
 export function GitaParayanamPopup({ events }: { events: EventItem[] }) {
   const [open, setOpen] = useState(false);
-  const [selectedEventId, setSelectedEventId] = useState('');
 
   useEffect(() => {
     if (Date.now() >= Date.UTC(2027, 0, 15, 3, 15)) return;
@@ -42,9 +41,7 @@ export function GitaParayanamPopup({ events }: { events: EventItem[] }) {
   }
 
   const upcomingEvents = events.filter(event => !isPast(event));
-  const selectedEvent = upcomingEvents.find(event => event.id === selectedEventId)
-    || upcomingEvents[0]
-    || events[0];
+  const selectedEvent = upcomingEvents[0] || events[0];
   const imageUrl = selectedEvent?.imageUrl || '/gita-parayanam-krishna-arjuna.svg';
   const eventOptions = upcomingEvents
     .map(event => ({ eventId: event.id, label: formatGitaRegistrationOption(event) }));
@@ -57,15 +54,18 @@ export function GitaParayanamPopup({ events }: { events: EventItem[] }) {
             src={imageUrl}
             alt={selectedEvent?.title || 'Bhagavad Gita Parayanam'}
           />
-          <span>BHAGAVAD GITA PARAYANAM</span>
+          <span>Start your New Year with Bhagavad Gita Parayanam</span>
         </div>
         <div className="gita-dialog-copy">
+          <p className="gita-registration-note gita-registration-notice">
+            Registration is only for those reciting with the team. All devotees are welcome to chant with us without registering.
+          </p>
           <DialogTitle>Chant the Bhagavad Gita with us</DialogTitle>
           <DialogDescription>
             Join Om Yoga Denver at Sai Baba Temple for these January recitations.
           </DialogDescription>
           <ul className="gita-dialog-dates">
-            {events.length === 2 ? events.map(event => (
+            {upcomingEvents.length ? upcomingEvents.map(event => (
               <li key={event.id}>
                 <CalendarDays size={18} aria-hidden="true" />
                 <span>
@@ -83,15 +83,11 @@ export function GitaParayanamPopup({ events }: { events: EventItem[] }) {
           <p className="gita-dialog-location"><MapPin size={16} aria-hidden="true" /> Sai Baba Temple</p>
           {eventOptions.length ? (
             <RegisterForm
-              eventId={selectedEvent?.id}
               eventOptions={eventOptions}
-              onEventChange={setSelectedEventId}
+              showGitaPledge
             />
           ) : (
             <>
-              <p className="gita-registration-note">
-                Registration is only for those reciting with the team. All devotees are welcome to chant with us without registering.
-              </p>
               <Link className="button button-light gita-events-link" to="/events" onClick={() => onOpenChange(false)}>
                 View event details and register
               </Link>

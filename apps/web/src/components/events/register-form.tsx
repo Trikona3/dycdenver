@@ -16,11 +16,11 @@ function randomPassword(): string {
 export function RegisterForm({
   eventId,
   eventOptions,
-  onEventChange,
+  showGitaPledge = false,
 }: {
   eventId?: string;
   eventOptions?: RegistrationOption[];
-  onEventChange?: (eventId: string) => void;
+  showGitaPledge?: boolean;
 }) {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
   const [error, setError] = useState('');
@@ -34,10 +34,13 @@ export function RegisterForm({
     const email = String(fd.get('email') || '');
     const phone = String(fd.get('phone') || '');
     const remarks = String(fd.get('remarks') || '');
-    const selectedEvent = String(fd.get('event') || eventId || '');
+    const selectedEvents = eventOptions?.length
+      ? fd.getAll('event').filter((value): value is string => typeof value === 'string')
+      : [eventId || String(fd.get('event') || '')].filter(Boolean);
     const consent = fd.get('consent') === 'on';
-    if (!selectedEvent) {
-      setError('Choose a recitation date to continue.');
+    const gitaPledge = fd.get('gitaPledge') === 'on';
+    if (!selectedEvents.length) {
+      setError('Select at least one recitation date to continue.');
       return;
     }
     setStatus('submitting');
@@ -48,7 +51,7 @@ export function RegisterForm({
       const response = await fetch('/api/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'registration', name, email, phone, remarks, event: selectedEvent, accountConsent: consent, turnstileToken: token }),
+        body: JSON.stringify({ type: 'registration', name, email, phone, remarks, event: selectedEvents, accountConsent: consent, gitaPledge, turnstileToken: token }),
       });
       if (!response.ok) {
         const result = await response.json().catch(() => null);
@@ -86,7 +89,7 @@ export function RegisterForm({
       <div className="form-success">
         <CheckCircle2 size={40} />
         <h3>You're registered</h3>
-        <p>Thank you. We've recorded your registration and will be in touch with details.</p>
+        <p>Thank you. We've recorded your registration and sent a confirmation email to your address.</p>
         {accountMsg ? <p style={{ marginTop: 4 }}>{accountMsg}</p> : null}
       </div>
     );
@@ -95,25 +98,17 @@ export function RegisterForm({
   return (
     <form id="register" className="contact-form" onSubmit={onSubmit}>
       {eventOptions?.length ? (
-        <label>
-          Recitation date
-          <select
-            name="event"
-            defaultValue={eventId || eventOptions[0].eventId}
-            onChange={event => onEventChange?.(event.target.value)}
-            required
-          >
-            {eventOptions.map(option => (
-              <option key={option.eventId} value={option.eventId}>{option.label}</option>
-            ))}
-          </select>
-        </label>
+        <fieldset className="gita-event-options">
+          <legend>Select the recitations you’ll attend</legend>
+          {eventOptions.map(option => (
+            <label className="gita-event-option" key={option.eventId}>
+              <input name="event" type="checkbox" value={option.eventId} />
+              <span>{option.label}</span>
+            </label>
+          ))}
+        </fieldset>
       ) : null}
-      {eventOptions?.length ? (
-        <p className="gita-registration-note">
-          Registration is only for those reciting with the team. All devotees are welcome to chant with us without registering.
-        </p>
-      ) : null}
+      {!eventOptions?.length && eventId ? <input name="event" type="hidden" value={eventId} /> : null}
       <label>
         Name<input name="name" type="text" autoComplete="name" maxLength={150} required />
       </label>
@@ -129,6 +124,12 @@ export function RegisterForm({
         Remarks (optional)
         <textarea name="remarks" rows={3} maxLength={2000} placeholder="Anything you would like us to know? Plain text only." />
       </label>
+      {showGitaPledge ? (
+        <label className="consent-label">
+          <input name="gitaPledge" type="checkbox" />
+          <span>I pledge to be part of the Gita Movement.</span>
+        </label>
+      ) : null}
       <label className="consent-label">
         <input name="consent" type="checkbox" />
         <span>Also create a website account for me. I'll set my own password by email.</span>

@@ -11,7 +11,7 @@ export function EventDetail({ event, events = [] }: { event: EventItem; events?:
   const past = isPast(event);
   const imageUrl = event.imageUrl || (isJanuaryGitaParayanamEvent(event) ? '/gita-parayanam-krishna-arjuna.svg' : '');
   const upcomingGitaEvents = getJanuaryGitaParayanamEvents(events).filter(gitaEvent => !isPast(gitaEvent));
-  const eventOptions = upcomingGitaEvents.length
+  const eventOptions = isJanuaryGitaParayanamEvent(event) && upcomingGitaEvents.length
     ? upcomingGitaEvents.map(gitaEvent => ({ eventId: gitaEvent.id, label: formatGitaRegistrationOption(gitaEvent) }))
     : undefined;
   const [questionOpen, setQuestionOpen] = useState(false);
@@ -53,17 +53,14 @@ export function EventDetail({ event, events = [] }: { event: EventItem; events?:
         <p className="free-note">All programs and events are free.</p>
       </div>
 
-      {event.imageUrl ? (
+      {imageUrl ? (
         <div className="event-detail-image">
-          <img src={event.imageUrl} alt={event.title} />
+          <img src={imageUrl} alt={event.title} />
         </div>
       ) : null}
 
       <div className="event-detail-body">
         <div className="event-detail-content">
-          {imageUrl ? (
-            <img className="event-detail-image" src={imageUrl} alt="Krishna guiding Arjuna's chariot on the battlefield of the Bhagavad Gita" />
-          ) : null}
           {event.summary ? (
             <p style={{ fontSize: 19, color: 'var(--chalk)', lineHeight: 1.7 }}>{event.summary}</p>
           ) : null}
@@ -85,7 +82,11 @@ export function EventDetail({ event, events = [] }: { event: EventItem; events?:
                 for more.
               </p>
             ) : (
-              <RegisterForm eventId={event.id} eventOptions={eventOptions} />
+              <RegisterForm
+                eventId={event.id}
+                eventOptions={eventOptions}
+                showGitaPledge={isJanuaryGitaParayanamEvent(event)}
+              />
             )}
             <details className="event-question" onToggle={(e) => setQuestionOpen(e.currentTarget.open)}>
               <summary>Have a question? <ChevronDown size={16} aria-hidden="true" /></summary>

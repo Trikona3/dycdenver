@@ -21,8 +21,9 @@ type Registration = {
   phone: string;
   remarks?: string;
   accountConsent: boolean;
+  gitaPledge: boolean;
   created: string;
-  expand?: { event?: EventItem };
+  expand?: { event?: EventItem | EventItem[] };
 };
 
 type Question = {
@@ -308,8 +309,9 @@ export function AdminPanel() {
                 <th>Name</th>
                 <th>Email</th>
                 <th>Phone</th>
-                <th>Event</th>
+                <th>Recitations</th>
                 <th>Remarks</th>
+                <th>Gita pledge</th>
                 <th>Account</th>
                 <th>Date</th>
               </tr>
@@ -320,8 +322,9 @@ export function AdminPanel() {
                   <td style={{ color: 'var(--chalk)' }}>{r.name}</td>
                   <td>{r.email}</td>
                   <td>{r.phone}</td>
-                  <td>{r.expand?.event?.title || '—'}</td>
+                  <td>{(Array.isArray(r.expand?.event) ? r.expand.event : r.expand?.event ? [r.expand.event] : []).map(event => event.title).join(', ') || '—'}</td>
                   <td style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxWidth: 280 }}>{r.remarks || '—'}</td>
+                  <td>{r.gitaPledge ? 'Yes' : 'No'}</td>
                   <td>{r.accountConsent ? 'Yes' : 'No'}</td>
                   <td>{formatEventDate(r.created)}</td>
                 </tr>

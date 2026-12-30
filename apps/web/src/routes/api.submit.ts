@@ -7,6 +7,7 @@ import { REGISTRATION_CONSENT } from '@/lib/registration-consent';
 import { createSubmissionSchema } from '@/lib/submission-validation';
 import { submissionDbFrom, saveSubmission } from '@/lib/submission-store.server';
 import { pocketbasePublic } from '@/lib/pocketbase-public.server';
+import logger from '@/lib/logger.server';
 
 const schema = createSubmissionSchema(programmes.map(item => item.title));
 const allowSubmission = createRateLimiter({ maxRequests: 5, windowSeconds: 600 });
@@ -22,7 +23,8 @@ const submitAction = withApi(async ({ request, context }) => {
   if (!parsed.success) return apiError(400, 'Please check your details. Use plain text without HTML tags, keep remarks within 2,000 characters, and complete the spam verification.');
   await verifyTurnstile(parsed.data.turnstileToken, request);
 
-  const { type, turnstileToken: _token, ...data } = parsed.data;
+  const submission = parsed.data;
+  const { type, turnstileToken: _token, ...data } = submission;
   const collection = type === 'enquiry' ? 'enquiries' : type === 'registration' ? 'registrations' : 'event_questions';
   // These collections reject direct public writes. Only this validated route creates submissions.
   const recordData = type === 'enquiry' ? {
@@ -32,12 +34,33 @@ const submitAction = withApi(async ({ request, context }) => {
     consentRecordedAt: new Date().toISOString(),
   } : data;
   const db = submissionDbFrom(context);
-  if (db && 'event' in data) {
-    await pocketbasePublic(request).getRecord('events', data.event);
+  if (submission.type === 'registration') {
+    const publicClient = pocketbasePublic(request);
+    await Promise.all(submission.event.map(eventId => publicClient.getRecord('events', eventId)));
+  } else if (submission.type === 'question') {
+    await pocketbasePublic(request).getRecord('events', submission.event);
   }
   const record = db
     ? await saveSubmission(db, collection, recordData)
     : await pocketbaseAdmin.createRecord<{ id: string }>(collection, recordData);
+  if (submission.type === 'registration') {
+    try {
+      await pocketbaseAdmin.send('/api/registrations/send-confirmation', {
+        method: 'POST',
+        body: {
+          name: submission.name,
+          email: submission.email,
+          eventIds: submission.event,
+          gitaPledge: submission.gitaPledge,
+        },
+      });
+    } catch (error) {
+      logger.error('Registration confirmation email failed', error instanceof Error ? error.stack : error);
+      return json({
+        error: 'Your registration was saved, but the confirmation email could not be sent. Please contact us instead of submitting again.',
+      }, { status: 502 });
+    }
+  }
   return json({ ok: true, id: record.id });
 });
 

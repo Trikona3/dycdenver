@@ -497,12 +497,23 @@ details[open] .expand-icon svg, .faq details[open] summary svg { transform: rota
 .event-side { display: flex; flex-direction: column; gap: 28px; }
 .event-side > div { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 24px; }
 .gita-registration-note { color: var(--subtle); font-size: 13px; line-height: 1.6; margin: 0; }
+.gita-registration-notice { padding: 12px 14px; border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 4px; background: rgb(var(--clay-rgb) / .1); color: var(--chalk); font-size: 14px; font-weight: 600; }
+.gita-event-options { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.gita-event-options legend { margin-bottom: 4px; font-size: 13px; font-weight: 600; }
+.contact-form .gita-event-options .gita-event-option { flex-direction: row; align-items: flex-start; gap: 9px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; background: rgb(var(--chalk-rgb) / .03); cursor: pointer; }
+.gita-event-option input { width: 16px; height: 16px; flex-shrink: 0; margin: 2px 0 0; accent-color: var(--clay); }
 .gita-dialog { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 24px; width: min(940px, calc(100vw - 32px)); max-width: 940px; max-height: 90vh; overflow-y: auto; padding: 24px; background: var(--charcoal); color: var(--chalk); border-color: var(--line); }
 .gita-dialog-art { position: relative; min-height: 100%; overflow: hidden; border-radius: 8px; background: var(--panel); }
 .gita-dialog-art img { width: 100%; height: 100%; min-height: 350px; object-fit: cover; }
 .gita-dialog-art span { position: absolute; inset: auto 0 0; padding: 42px 18px 16px; color: #fff; background: linear-gradient(transparent, rgb(15 20 36 / .82)); font-size: 11px; font-weight: 600; letter-spacing: .16em; }
 .gita-dialog-copy { display: grid; align-content: start; gap: 14px; padding: 8px 4px 4px 0; }
 .gita-dialog-copy h2 { margin: 0; font-size: clamp(28px, 3vw, 38px); }
+@media (min-width: 768px) {
+  .gita-dialog { height: min(90vh, 760px); grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+  .gita-dialog-art { min-height: 0; }
+  .gita-dialog-art img { min-height: 0; }
+  .gita-dialog-copy { min-height: 0; overflow-y: auto; }
+}
 .gita-dialog-copy [data-radix-dialog-description] { color: var(--subtle); font-size: 14px; line-height: 1.6; }
 .gita-dialog-dates { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
 .gita-dialog-dates li { display: flex; gap: 10px; align-items: flex-start; color: var(--clay); }

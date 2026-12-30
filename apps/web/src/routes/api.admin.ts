@@ -42,7 +42,14 @@ const adminAction = withApi(async ({ request, context }) => {
     if (records.some(record => record.event)) {
       const result = await pocketbaseAdmin.listRecords<EventItem>('events', { perPage: 500 });
       const events = new Map(result.items.map(event => [event.id, event]));
-      for (const record of records) if (typeof record.event === 'string') record.expand = { event: events.get(record.event) };
+      for (const record of records) {
+        const eventIds = Array.isArray(record.event)
+          ? record.event.filter((id): id is string => typeof id === 'string')
+          : typeof record.event === 'string' ? [record.event] : [];
+        record.expand = input.collection === 'registrations'
+          ? { event: eventIds.map(id => events.get(id)).filter(Boolean) }
+          : { event: events.get(eventIds[0]) };
+      }
     }
     return json({ items: [...records, ...legacy].sort((a, b) => String(b.created).localeCompare(String(a.created))) });
   }
@@ -60,7 +67,13 @@ const adminAction = withApi(async ({ request, context }) => {
 
   if (input.operation === 'delete_event' && typeof input.id === 'string' && /^[a-z0-9]{15}$/.test(input.id)) {
     await pocketbaseAdmin.deleteRecord('events', input.id);
-    if (db) await db.prepare("DELETE FROM submissions WHERE json_extract(payload, '$.event') = ?").bind(input.id).run();
+    if (db) {
+      await db.prepare(
+        "DELETE FROM submissions WHERE collection = 'registrations' AND (json_extract(payload, '$.event') = ? OR EXISTS (SELECT 1 FROM json_each(json_extract(payload, '$.event')) WHERE value = ?))",
+      ).bind(input.id, input.id).run();
+      await db.prepare("DELETE FROM submissions WHERE collection = 'event_questions' AND json_extract(payload, '$.event') = ?")
+        .bind(input.id).run();
+    }
     return json({ ok: true });
   }
   return apiError(400, 'Invalid administrative operation.');
