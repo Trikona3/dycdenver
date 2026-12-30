@@ -14,7 +14,7 @@ import { siteOrigin } from '@/lib/site-origin.server';
 import { HorizonsPreviewScripts } from './horizons-preview-scripts';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
-import { CookieBanner } from '@/components/cookie-banner';
+import { CookieBannerProvider } from '@/components/cookie-banner';
 
 export const links: Route.LinksFunction = () => [
 	{ rel: 'stylesheet', href: stylesheet, precedence: 'default' },
@@ -80,7 +80,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <><a className="skip-link" href="#main-content">Skip to content</a><SiteHeader /><div id="main-content" tabIndex={-1}><Outlet /></div><SiteFooter /><CookieBanner /></>;
+  return <CookieBannerProvider><a className="skip-link" href="#main-content">Skip to content</a><SiteHeader /><div id="main-content" tabIndex={-1}><Outlet /></div><SiteFooter /></CookieBannerProvider>;
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

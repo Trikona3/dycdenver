@@ -1,8 +1,24 @@
+import { createContext, useContext, type ReactNode } from 'react';
 import { useCookieBanner } from '@/hooks/use-cookie-banner';
 import { isGlobalPrivacyControlEnabled } from '@/lib/cookie-consent';
 
-export function CookieBanner() {
+const CookieBannerVisibility = createContext(true);
+
+export function useCookieBannerVisibility() {
+  return useContext(CookieBannerVisibility);
+}
+
+export function CookieBannerProvider({ children }: { children: ReactNode }) {
   const banner = useCookieBanner();
+  return (
+    <CookieBannerVisibility.Provider value={banner.isOpen}>
+      {children}
+      <CookieBanner banner={banner} />
+    </CookieBannerVisibility.Provider>
+  );
+}
+
+function CookieBanner({ banner }: { banner: ReturnType<typeof useCookieBanner> }) {
   if (!banner.isOpen) return null;
   const globalOptOut = isGlobalPrivacyControlEnabled();
 
