@@ -39,7 +39,7 @@ function EventCard({ event, archived }: { event: EventItem; archived: boolean })
   );
 }
 
-export function EventsPage({ events }: { events: EventItem[] }) {
+export function EventsPage({ events, embedded = false }: { events: EventItem[]; embedded?: boolean }) {
   const [tab, setTab] = useState<'upcoming' | 'archive'>('upcoming');
   const now = new Date();
   const upcoming = events
@@ -51,20 +51,23 @@ export function EventsPage({ events }: { events: EventItem[] }) {
   const list = tab === 'upcoming' ? upcoming : archived;
 
   return (
-    <div className="section-rail events-page">
+    <section className={embedded ? 'section-rail events-page home-events' : 'section-rail events-page'}>
       <div className="events-head">
         <div>
           <span className="eyebrow" style={{ color: 'var(--clay)' }}>
             EVENTS · CLASSES · ANNOUNCEMENTS
           </span>
-          <h1 className="page-title">
-            What's <span>happening</span>
-          </h1>
+          {embedded ? (
+            <h2 className="home-heading">What's <span>happening</span></h2>
+          ) : (
+            <h1 className="page-title">What's <span>happening</span></h1>
+          )}
         </div>
         <p style={{ maxWidth: 340, color: 'var(--subtle)', fontSize: 17, lineHeight: 1.7, paddingBottom: 6 }}>
           Join an upcoming event, register your place, ask a question, or share with friends.
         </p>
       </div>
+      <p className="free-note">All programs and events are free.</p>
 
       <div className="event-tabs">
         <button
@@ -96,6 +99,6 @@ export function EventsPage({ events }: { events: EventItem[] }) {
           ))}
         </div>
       )}
-    </div>
+    </section>
   );
 }

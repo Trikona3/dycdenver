@@ -55,6 +55,66 @@ On macOS/Linux use `npm run dev`.
 
 Then open http://localhost:3000.
 
+## Add programmes and events manually
+
+Website administration is at `https://dycdenver.org/admin`; sign-in is at
+`https://dycdenver.org/login`. Admin access is enabled for `omyoga@dycdenver.org`.
+For the first sign-in, choose **Forgot your password?**, enter that email, and use
+the emailed link to set your own password. Then sign in normally.
+
+1. Open **Admin → Events → Add event**.
+2. Choose **Class** for a programme, or **Event** for a gathering.
+3. Enter the title, summary, description, start and end dates, and location.
+   Date/time fields use the timezone of the device used to enter them; the public
+   website and calendar display every saved date in Denver time.
+4. Leave the image URL blank if no image is needed. Use **Online** or
+   **In person — venue to be confirmed** when the venue is not yet known.
+5. Choose **Save event**. Use the pencil beside a listing to edit it later.
+
+Events and the calendar share the same records. The homepage automatically shows
+the next three upcoming **Class** listings. Add one record per dated session;
+recurring sessions are not generated automatically. The January 2027 programme
+records represent the first sessions provided by the owner.
+
+The calendar and homepage schedule become available on the published site when
+the updated frontend is deployed. Adding or editing records in Admin afterward
+does not require a code deployment.
+
+## Sync calendar events between local and production
+
+The database sync commands copy only records in PocketBase's `events` collection
+(events, classes and announcements). They do not sync users, registrations,
+questions, uploaded files, schema changes or the source-defined programme
+descriptions. Syncing is manual and separate from the website deploy.
+
+From the repository root, run one direction at a time:
+
+```sh
+npm run db:preview:local-to-production
+npm run db:preview:production-to-local
+npm run db:sync:local-to-production
+npm run db:sync:production-to-local
+```
+
+In Windows PowerShell, use `npm.cmd` instead of `npm`. Each command displays the
+proposed additions and field updates. The `preview` commands never write; the
+`sync` commands require typing the exact direction-specific approval phrase
+before writing. Sync never deletes records. Events are matched by type, title
+and start date; changed matching fields are copied from the source while
+preserving the target record ID and its registrations. If an event's title,
+type or start date changed, the command treats it as a new event and leaves the
+old target event untouched for review. Target-only events are reported and
+never deleted. If a sync request fails after applying some records, rerun the
+preview; completed changes will no longer be proposed.
+
+Before writing, the command saves a snapshot of the target events to the ignored
+`apps/pocketbase/sync-backups/` directory and rechecks that data has not changed
+since preview. It reads `PB_SUPERUSER_EMAIL` and `PB_SUPERUSER_PASSWORD` from the
+root `.env` for authorization; optional `PB_LOCAL_SUPERUSER_EMAIL`,
+`PB_LOCAL_SUPERUSER_PASSWORD`, `PB_PRODUCTION_SUPERUSER_EMAIL` and
+`PB_PRODUCTION_SUPERUSER_PASSWORD` variables can be used when the environments
+have different credentials. No sync runs as part of the website deployment.
+
 ## Cloudflare Turnstile
 
 Registration for details, event registration, and event question forms use a visible Cloudflare Turnstile check. Create a **Managed** Turnstile widget for your site hostname in the Cloudflare dashboard. Configure both keys in `apps/web/.env` before running the site (use the same values in your hosting environment when publishing):

@@ -9,6 +9,7 @@ import {
 } from 'react-router';
 import type { Route } from './+types/root';
 import stylesheet from '@/index.css?url';
+import compactHomeStylesheet from '@/compact-home.css?url';
 import { siteOrigin } from '@/lib/site-origin.server';
 import { HorizonsPreviewScripts } from './horizons-preview-scripts';
 import { SiteHeader } from '@/components/site-header';
@@ -17,7 +18,8 @@ import { CookieBanner } from '@/components/cookie-banner';
 
 export const links: Route.LinksFunction = () => [
 	{ rel: 'stylesheet', href: stylesheet, precedence: 'default' },
-	{ rel: 'icon', href: '/favicon.png', type: 'image/png' },
+	{ rel: 'stylesheet', href: compactHomeStylesheet, precedence: 'default' },
+	{ rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
 	{ rel: 'preconnect', href: 'https://fonts.googleapis.com' },
 	{
 		rel: 'preconnect',

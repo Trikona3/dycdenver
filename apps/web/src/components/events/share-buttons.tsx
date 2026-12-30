@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { MessageCircle, Facebook, Twitter, Link2, Check } from 'lucide-react';
 
-export function ShareButtons({ title, path }: { title: string; path: string }) {
+export function ShareButtons({ title, path, kind = 'event' }: { title: string; path: string; kind?: 'event' | 'programme' }) {
   const [copied, setCopied] = useState(false);
-  const url = typeof window !== 'undefined' ? `${window.location.origin}${path}` : '';
+  const url = new URL(path, 'https://dycdenver.org').toString();
   const text = `${title} — Om Yoga Denver`;
 
   async function copy() {
@@ -18,7 +18,7 @@ export function ShareButtons({ title, path }: { title: string; path: string }) {
 
   return (
     <div className="share-buttons">
-      <span>Share this event</span>
+      <span>Share this {kind}</span>
       <a
         href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`}
         target="_blank"

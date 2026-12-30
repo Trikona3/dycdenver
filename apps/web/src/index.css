@@ -481,6 +481,8 @@ details[open] .expand-icon svg, .faq details[open] summary svg { transform: rota
 .event-card-actions .button { flex: 1; min-height: 44px; padding: 11px 16px; font-size: 13px; gap: 10px; justify-content: center; }
 .archive-card { opacity: .68; }
 .event-detail { padding-top: 40px; padding-bottom: 64px; }
+.event-detail-image { margin-bottom: 28px; overflow: hidden; border-radius: 4px; background: var(--panel); }
+.event-detail-image img { display: block; width: 100%; max-height: 480px; object-fit: cover; }
 .back-link { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--subtle); margin-bottom: 20px; }
 .back-link:hover { color: var(--clay); }
 .event-detail-head { margin-bottom: 28px; }

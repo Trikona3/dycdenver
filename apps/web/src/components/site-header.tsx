@@ -1,14 +1,17 @@
 import { useState } from 'react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { Logo } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 
 const NAV_LINKS = [
+  { href: '/', label: 'Home' },
   { href: '/events', label: 'Events' },
-  { href: '/#programmes', label: 'Our programmes' },
-  { href: '/#about', label: 'About us' },
-  { href: '/#community', label: 'For families' },
-  { href: '/#questions', label: 'Questions' },
+  { href: '/#programmes', label: 'Programs' },
+  { href: '/#about', label: 'Individuals' },
+  { href: '/#community', label: 'Children & Families' },
+  { href: '/calendar', label: 'Calendar' },
+  { href: '/#questions', label: 'FAQ' },
+  { href: '/#connect', label: 'Join Us' },
 ];
 
 export function SiteHeader() {
@@ -29,10 +32,6 @@ export function SiteHeader() {
       </nav>
 
       <ThemeToggle />
-      <a className="header-cta" href="/#connect">
-        Register for details <ArrowUpRight size={16} />
-      </a>
-
       <button
         className="menu-button"
         type="button"
@@ -48,9 +47,6 @@ export function SiteHeader() {
           {NAV_LINKS.map((link) => (
             <a key={link.href} href={link.href} onClick={close}>{link.label}</a>
           ))}
-          <a className="mobile-cta" href="/#connect" onClick={close}>
-            Register for details <ArrowUpRight size={18} />
-          </a>
         </nav>
       )}
     </header>

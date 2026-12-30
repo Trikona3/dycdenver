@@ -1,10 +1,11 @@
 import type { Route } from './+types/sitemap.xml';
 import { siteOrigin } from '@/lib/site-origin.server';
 import { pocketbasePublic } from '@/lib/pocketbase-public.server';
+import { programmes } from '@/data/programmes';
 
 type Entry = { path: string; lastmod?: string };
 
-const STATIC_PATHS = ['/', '/events', '/privacy'];
+const STATIC_PATHS = ['/', '/events', '/calendar', '/privacy', ...programmes.map(programme => `/programmes/${programme.id}`)];
 
 function escapeXml(value: string): string {
   return value.replace(/[&<>"']/g, (c) => {

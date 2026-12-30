@@ -1,7 +1,6 @@
 import type { Route } from './+types/events';
 import { seo } from '@/lib/seo';
-import { pocketbasePublic } from '@/lib/pocketbase-public.server';
-import type { EventItem } from '@/lib/events';
+import { listPublicEvents } from '@/lib/events.server';
 import { EventsPage } from '@/components/events/events-page';
 import { EventLoadError } from '@/components/events/event-load-error';
 
@@ -15,17 +14,7 @@ export function meta({ matches, location }: Route.MetaArgs) {
 
 export async function loader({ request }: Route.LoaderArgs) {
   try {
-    const pb = pocketbasePublic(request);
-    const events: EventItem[] = [];
-    let page = 1;
-    let totalPages = 1;
-    do {
-      const result = await pb.listRecords<EventItem>('events', { page, perPage: 500, sort: 'date' });
-      events.push(...result.items);
-      totalPages = result.totalPages;
-      page += 1;
-    } while (page <= totalPages);
-    return { events };
+    return { events: await listPublicEvents(request) };
   } catch {
     throw new Response('Events are temporarily unavailable.', { status: 503 });
   }

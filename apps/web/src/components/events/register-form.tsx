@@ -78,7 +78,7 @@ export function RegisterForm({ eventId }: { eventId: string }) {
   }
 
   return (
-    <form className="contact-form" onSubmit={onSubmit}>
+    <form id="register" className="contact-form" onSubmit={onSubmit}>
       <label>
         Name<input name="name" type="text" autoComplete="name" maxLength={150} required />
       </label>

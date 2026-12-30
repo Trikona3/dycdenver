@@ -45,7 +45,14 @@ export function EventDetail({ event }: { event: EventItem }) {
             </span>
           ) : null}
         </div>
+        <p className="free-note">All programs and events are free.</p>
       </div>
+
+      {event.imageUrl ? (
+        <div className="event-detail-image">
+          <img src={event.imageUrl} alt={event.title} />
+        </div>
+      ) : null}
 
       <div className="event-detail-body">
         <div className="event-detail-content">
@@ -53,7 +60,7 @@ export function EventDetail({ event }: { event: EventItem }) {
             <p style={{ fontSize: 19, color: 'var(--chalk)', lineHeight: 1.7 }}>{event.summary}</p>
           ) : null}
           {event.description ? <p>{event.description}</p> : null}
-          <ShareButtons title={event.title} path={`/events/${event.id}`} />
+          <ShareButtons title={event.title} path={`/events/${event.id}${past ? '' : '#register'}`} />
         </div>
 
         <div className="event-side">

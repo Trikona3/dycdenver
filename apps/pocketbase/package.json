@@ -10,6 +10,10 @@
 		"migrations:revert": "pocketbase horizons migrations:revert --encryptionEnv=PB_ENCRYPTION_KEY --dir=./pb_data --migrationsDir=./pb_migrations --hooksDir=./pb_hooks --hooksWatch=false",
 		"migrations:snapshot": "mkdir -p ./pb_snapshots && echo 'y' | pocketbase migrate collections --encryptionEnv=PB_ENCRYPTION_KEY --dir=./pb_data --migrationsDir=./pb_snapshots",
 		"promote": "pocketbase horizons-promote --encryptionEnv=PB_ENCRYPTION_KEY --dir=./pb_data --migrationsDir=./pb_migrations --hooksDir=./pb_hooks --hooksWatch=false",
-		"promote:live": "pocketbase horizons-promote --encryptionEnv=PB_ENCRYPTION_KEY --dir=/data --migrationsDir=./pb_migrations --hooksDir=./pb_hooks --hooksWatch=false"
+		"promote:live": "pocketbase horizons-promote --encryptionEnv=PB_ENCRYPTION_KEY --dir=/data --migrationsDir=./pb_migrations --hooksDir=./pb_hooks --hooksWatch=false",
+		"db:sync:local-to-production": "node --env-file=../../.env scripts/sync-events.mjs local-to-production",
+		"db:sync:production-to-local": "node --env-file=../../.env scripts/sync-events.mjs production-to-local",
+		"db:preview:local-to-production": "node --env-file=../../.env scripts/sync-events.mjs local-to-production --dry-run",
+		"db:preview:production-to-local": "node --env-file=../../.env scripts/sync-events.mjs production-to-local --dry-run"
 	}
 }
