@@ -6,15 +6,17 @@ routerAdd("POST", "/api/registrations/send-confirmation", (e) => {
     const email = body.email;
     const eventIds = body.eventIds;
     const gitaPledge = body.gitaPledge === true;
+    const wholeClass = body.registrationKind === 'series';
+    const seriesId = body.seriesId;
 
     if (typeof name !== "string" || typeof email !== "string" ||
-        !Array.isArray(eventIds) || eventIds.length < 1 || eventIds.length > 2 ||
+        !Array.isArray(eventIds) || (wholeClass ? typeof seriesId !== 'string' || !/^[a-z0-9]{15}$/.test(seriesId) || eventIds.length !== 0 : eventIds.length < 1) || eventIds.length > 2 ||
         eventIds.some((id) => typeof id !== "string" || !/^[a-z0-9]{15}$/.test(id)) ||
         new Set(eventIds).size !== eventIds.length) {
         throw new BadRequestError("Invalid registration confirmation details");
     }
 
-    const selectedEvents = eventIds.map((id) => {
+    const selectedEvents = wholeClass ? [e.app.findRecordById('class_series', seriesId).getString('title') + ' (ongoing class)'] : eventIds.map((id) => {
         const event = e.app.findRecordById("events", id);
         const location = event.getString("location");
         return `${event.getString("title")}${location ? ` — ${location}` : ""}`;
@@ -33,8 +35,8 @@ routerAdd("POST", "/api/registrations/send-confirmation", (e) => {
             name: e.app.settings().meta.senderName,
         },
         to: [{ address: email }],
-        subject: "Om Yoga Denver registration received",
-        text: `Namaste ${name},\n\nYour registration for the following event${selectedEvents.length === 1 ? "" : "s"} has been received:\n\n${selectedEvents.map((event) => `- ${event}`).join("\n")}\n\nWe look forward to seeing you.${pledgeText}\n\nOm Yoga Denver`,
+        subject: wholeClass ? "Welcome to your Om Yoga Denver class" : "Om Yoga Denver registration received",
+        text: `Namaste ${name},\n\n${wholeClass ? 'You have joined the following class' : 'Your registration has been received'}:\n\n${selectedEvents.map((event) => `- ${event}`).join("\n")}\n\nAll classes and programmes are free. We look forward to seeing you.${pledgeText}\n\nOm Yoga Denver`,
     });
 
     e.app.newMailClient().send(message);

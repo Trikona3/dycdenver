@@ -5,6 +5,7 @@ import { SpamCheck } from '@/components/spam-check';
 import pb from '@/lib/pocketbase-client';
 import { Link } from 'react-router';
 import { useAuth } from '@/hooks/use-auth';
+import { safeWhatsappUrl } from '@/lib/recurring-classes';
 
 type RegistrationOption = { eventId: string; label: string };
 
@@ -19,15 +20,21 @@ export function RegisterForm({
   eventId,
   eventOptions,
   showGitaPledge = false,
+  seriesId,
+  seriesSessions,
 }: {
   eventId?: string;
   eventOptions?: RegistrationOption[];
   showGitaPledge?: boolean;
+  seriesId?: string;
+  seriesSessions?: RegistrationOption[];
 }) {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
   const [error, setError] = useState('');
   const [accountMsg, setAccountMsg] = useState('');
   const [confirmationMsg, setConfirmationMsg] = useState('');
+  const [whatsappUrl, setWhatsappUrl] = useState('');
+  const [registrationKind, setRegistrationKind] = useState<'session' | 'series'>(seriesId ? 'series' : 'session');
   const { user } = useAuth();
   const turnstile = useTurnstile();
 
@@ -38,12 +45,12 @@ export function RegisterForm({
     const email = String(fd.get('email') || '');
     const phone = String(fd.get('phone') || '');
     const remarks = String(fd.get('remarks') || '');
-    const selectedEvents = eventOptions?.length
+    const selectedEvents = seriesId ? registrationKind === 'series' ? [] : [String(fd.get('session') || '')].filter(Boolean) : eventOptions?.length
       ? fd.getAll('event').filter((value): value is string => typeof value === 'string')
       : [eventId || String(fd.get('event') || '')].filter(Boolean);
     const consent = fd.get('consent') === 'on';
     const gitaPledge = fd.get('gitaPledge') === 'on';
-    if (!selectedEvents.length) {
+    if (registrationKind !== 'series' && !selectedEvents.length) {
       setError('Select at least one recitation date to continue.');
       return;
     }
@@ -51,15 +58,17 @@ export function RegisterForm({
     setError('');
     setAccountMsg('');
     setConfirmationMsg('');
+    setWhatsappUrl('');
     try {
       const token = await turnstile.getToken();
       const response = await fetch('/api/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(pb.authStore.isValid ? { Authorization: `Bearer ${pb.authStore.token}` } : {}) },
-        body: JSON.stringify({ type: 'registration', name, email, phone, remarks, event: selectedEvents, accountConsent: consent, gitaPledge, turnstileToken: token }),
+        body: JSON.stringify({ type: 'registration', name, email, phone, remarks, event: selectedEvents, registrationKind, ...(seriesId ? { seriesId } : {}), accountConsent: consent, gitaPledge, turnstileToken: token }),
       });
+      const result = await response.json().catch(() => null);
+      setWhatsappUrl(safeWhatsappUrl(result?.whatsappUrl));
       if (!response.ok) {
-        const result = await response.json().catch(() => null);
         if (result?.registrationSaved === true) {
           setConfirmationMsg('Your registration is saved. The confirmation email could not be sent.');
         } else {
@@ -103,9 +112,10 @@ export function RegisterForm({
     return (
       <div className="form-success">
         <CheckCircle2 size={40} />
-        <h3>You're registered</h3>
+        <h3>{registrationKind === 'series' ? "You've joined the class" : "You're registered"}</h3>
         <p>{confirmationMsg || "Thank you. We've recorded your registration and sent a confirmation email to your address."}</p>
         {user && <Link className="button button-light" to="/account">View my events</Link>}
+        {whatsappUrl && <a className="button button-light" href={whatsappUrl} target="_blank" rel="noopener noreferrer">Join the WhatsApp group</a>}
         {accountMsg ? <p style={{ marginTop: 4 }}>{accountMsg}</p> : null}
       </div>
     );
@@ -113,6 +123,10 @@ export function RegisterForm({
 
   return (
     <form id="register" className="contact-form" onSubmit={onSubmit}>
+      {seriesId && <>
+        <label>I'd like to<select value={registrationKind} onChange={event => setRegistrationKind(event.target.value as 'session' | 'series')}><option value="series">Join the ongoing class</option>{Boolean(seriesSessions?.length) && <option value="session">Attend a specific session</option>}</select></label>
+        {registrationKind === 'session' && <label>Choose a session<select name="session" required>{seriesSessions?.map(option => <option key={option.eventId} value={option.eventId}>{option.label}</option>)}</select></label>}
+      </>}
       {eventOptions?.length ? (
         <fieldset className="gita-event-options">
           <legend>Select the recitations you’ll attend</legend>
@@ -133,7 +147,7 @@ export function RegisterForm({
           Email<input name="email" type="email" autoComplete="email" maxLength={254} defaultValue={user?.email || ''} required />
         </label>
         <label>
-          Phone<input name="phone" type="tel" autoComplete="tel" maxLength={30} required />
+          Phone (optional)<input name="phone" type="tel" autoComplete="tel" maxLength={30} />
         </label>
       </div>
       <label>
@@ -153,7 +167,7 @@ export function RegisterForm({
       {error ? <p className="field-error">{error}</p> : null}
       <SpamCheck verification={turnstile} />
       <button type="submit" className="button button-light submit-button" disabled={status === 'submitting' || !turnstile.isVerified}>
-        {status === 'submitting' ? 'Registering…' : 'Register'}
+        {status === 'submitting' ? 'Registering…' : registrationKind === 'series' ? 'Join this class · Free' : 'Register · Free'}
       </button>
     </form>
   );

@@ -475,6 +475,27 @@ details[open] .expand-icon svg, .faq details[open] summary svg { transform: rota
 .member-empty h2 { margin: 0; font-size: 28px; }
 .member-empty p, .member-note { color: var(--subtle); font-size: 14px; line-height: 1.7; }
 .member-note { margin-top: 24px; font-size: 12px; }
+.member-classes { display: grid; gap: 18px; margin-bottom: 40px; }
+.member-classes > h2, .member-dashboard > h2 { font-size: 28px; }
+.member-event > .member-actions { flex-shrink: 0; max-width: 240px; }
+.class-manager { display: grid; gap: 24px; }
+.class-series-form { max-width: 800px; }
+.class-series-form small { color: var(--subtle); font-size: 12px; line-height: 1.6; font-weight: 400; }
+.admin-form .class-weekdays { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; border: 0; }
+.class-weekdays legend { margin-bottom: 10px; font-size: 14px; }
+.admin-form .class-weekdays label { display: flex; flex-direction: row; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; background: var(--charcoal); font-size: 13px; cursor: pointer; }
+.admin-form .class-weekdays input, .admin-form .class-active input { width: 18px; height: 18px; min-height: 18px; padding: 0; accent-color: var(--clay); }
+.admin-form .class-active { display: flex; flex-direction: row; align-items: center; gap: 10px; }
+.class-skips { display: grid; gap: 10px; }
+.class-skips .member-actions input { width: auto; }
+.class-skip-dates { display: flex; flex-wrap: wrap; gap: 8px; }
+.class-skip-dates button { padding: 10px 12px; min-height: 44px; background: var(--charcoal); color: var(--chalk); border: 0; border-radius: 8px; font: inherit; font-size: 13px; }
+.class-date-tools { display: grid; gap: 12px; justify-items: start; margin-bottom: 20px; color: var(--subtle); font-size: 14px; }
+.class-session-links { display: grid; gap: 12px; margin: 20px 0; }
+.class-session-links a { display: grid; gap: 6px; padding: 18px; border-radius: 10px; background: var(--panel); }
+.class-session-links a:hover { background: rgb(var(--clay-rgb) / .12); }
+.class-session-links span { font-size: 14px; color: var(--subtle); }
+.class-schedule { color: var(--clay); line-height: 1.8; margin-top: 16px; }
 @media (max-width: 600px) {
   .member-heading { align-items: flex-start; flex-direction: column; gap: 20px; }
   .member-event { align-items: flex-start; flex-direction: column; gap: 18px; padding: 20px; }

@@ -3,6 +3,8 @@ import { apiError, json, readJsonBody, withApi } from '@/lib/api.server';
 import { pocketbaseAdmin } from '@/lib/pocketbase-client.server';
 import { readySubmissionDb, submissionDbFrom } from '@/lib/submission-store.server';
 import type { EventItem } from '@/lib/events';
+import { classAdminAction } from '@/lib/class-admin.server';
+import type { ClassSeries } from '@/lib/recurring-classes';
 
 const allowedCollections = new Set(['registrations', 'event_questions', 'enquiries']);
 
@@ -24,6 +26,8 @@ const adminAction = withApi(async ({ request, context }) => {
     }
   }
   const input = await readJsonBody<Record<string, unknown>>(request);
+  const classResult = await classAdminAction(input);
+  if (classResult) return classResult;
   const db = submissionDbFrom(context);
   if (db) await readySubmissionDb(db);
 
@@ -40,8 +44,9 @@ const adminAction = withApi(async ({ request, context }) => {
     const stored = db ? await db.prepare('SELECT payload FROM submissions WHERE collection = ? ORDER BY created DESC').bind(input.collection).all<{ payload: string }>() : { results: [] };
     const records = stored.results.map(row => JSON.parse(row.payload) as Record<string, unknown>);
     if (records.some(record => record.event)) {
-      const result = await pocketbaseAdmin.listRecords<EventItem>('events', { perPage: 500 });
-      const events = new Map(result.items.map(event => [event.id, event]));
+      const ids = [...new Set(records.flatMap(record => Array.isArray(record.event) ? record.event : typeof record.event === 'string' ? [record.event] : []).filter((id): id is string => typeof id === 'string' && /^[a-z0-9]{15}$/.test(id)))];
+      const details = await Promise.all(ids.map(id => pocketbaseAdmin.getRecord<EventItem>('events', id).catch(() => null)));
+      const events = new Map(details.filter((event): event is EventItem => Boolean(event)).map(event => [event.id, { id: event.id, title: event.title }]));
       for (const record of records) {
         const eventIds = Array.isArray(record.event)
           ? record.event.filter((id): id is string => typeof id === 'string')
@@ -51,7 +56,14 @@ const adminAction = withApi(async ({ request, context }) => {
           : { event: events.get(eventIds[0]) };
       }
     }
-    return json({ items: [...records, ...legacy].sort((a, b) => String(b.created).localeCompare(String(a.created))) });
+    const combined = [...records, ...legacy];
+    if (input.collection === 'registrations') {
+      const ids = [...new Set(combined.filter(record => record.registrationKind === 'series').map(record => record.seriesId).filter((id): id is string => typeof id === 'string' && /^[a-z0-9]{15}$/.test(id)))];
+      const details = await Promise.all(ids.map(id => pocketbaseAdmin.getRecord<ClassSeries>('class_series', id).catch(() => null)));
+      const titles = new Map(details.filter((item): item is ClassSeries => Boolean(item)).map(item => [item.id, item.title]));
+      for (const record of combined) if (record.registrationKind === 'series') record.seriesTitle = titles.get(String(record.seriesId)) || 'Class no longer available';
+    }
+    return json({ items: combined.sort((a, b) => String(b.created).localeCompare(String(a.created))) });
   }
 
   if (input.operation === 'answer' && typeof input.id === 'string' && /^[a-z0-9]{15}$/.test(input.id) && typeof input.answer === 'string') {
@@ -66,6 +78,8 @@ const adminAction = withApi(async ({ request, context }) => {
   }
 
   if (input.operation === 'delete_event' && typeof input.id === 'string' && /^[a-z0-9]{15}$/.test(input.id)) {
+    const event = await pocketbaseAdmin.getRecord<EventItem>('events', input.id);
+    if (event.seriesId) return apiError(400, 'Cancel a recurring session instead of deleting it.');
     await pocketbaseAdmin.deleteRecord('events', input.id);
     if (db) {
       await db.prepare(

@@ -6,6 +6,7 @@ export default [
 	route('events', 'routes/events.tsx'),
 	route('calendar', 'routes/calendar.tsx'),
 	route('events/:id', 'routes/events.$id.tsx'),
+	route('classes/:id', 'routes/classes.$id.tsx'),
 	route('programmes/:id', 'routes/programmes.$id.tsx'),
 	route('login', 'routes/login.tsx'),
 	route('signup', 'routes/signup.tsx'),

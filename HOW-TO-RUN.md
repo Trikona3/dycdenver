@@ -139,6 +139,51 @@ root `.env` for authorization; optional `PB_LOCAL_SUPERUSER_EMAIL`,
 `PB_PRODUCTION_SUPERUSER_PASSWORD` variables can be used when the environments
 have different credentials. No sync runs as part of the website deployment.
 
+## Recurring classes
+
+Use **Admin → Recurring classes → Add recurring class**. Choose the first date,
+weekday(s), Denver start time, duration, and weekly or alternate-week repeat.
+An optional final date ends the series. Add holiday/break dates with the skip-date
+picker; these omissions remain saved when the calendar extends. Everything is free.
+
+Saving schedules the next three calendar months. The Cloudflare daily scheduled
+handler extends that window after deployment; **Manage dates → Refresh next three
+months** does the same manually and is available during local development. Use
+**Change** or **Skip date** for one session only. Schedule edits update ordinary
+future sessions, retain individual exceptions, and preserve past sessions and their
+registrations. Pause a class by clearing **Class is active**. Pausing hides its
+future dates and stops new registrations; reactivating restores scheduled dates
+while retaining manual skips and date changes.
+
+Existing single class listings have **Make recurring** in the Events tab. Confirm
+the repeat schedule in the form before saving. The original event ID, link and
+registrations remain attached to that session. Existing bookings remain specific
+session bookings; they are not silently converted to ongoing-class enrolments.
+Actual repeat schedules and holiday choices are entered by the administrator.
+
+Visitors can join the ongoing class or choose a single upcoming session. They can
+register without an account. Signed-in registrations appear at `/account` as
+**My classes** and **My session registrations**. An optional HTTPS WhatsApp group
+invite is offered after registration and in the owner's dashboard; it is hidden
+from public class/event data. Joining WhatsApp is optional. The administrator's
+Registrations tab distinguishes whole-class and session registrations.
+
+Before deploying this feature, apply
+`apps/pocketbase/pb_migrations/1798621000_recurring_classes.js` with the existing
+PocketBase migration workflow, and publish the updated registration-confirmation
+hook. Deploy the Worker afterward so its cron trigger and routes match the schema.
+The migration adds `class_series`, session metadata and optional class enrolment
+fields, and makes the registration phone/event fields optional for class signups.
+It preserves existing records. Local/production event-copy commands do not copy
+class masters, exclusions or exception metadata; configure recurring classes in
+the target environment rather than copying generated sessions with those commands.
+
+Run `npm run test:classes` for scheduling/DST/validation tests and integration checks
+against a fresh, isolated PocketBase test database. The integration test uses the
+local PocketBase binary (or `POCKETBASE_TEST_BIN`), intercepts confirmation delivery,
+and never writes to the live database or sends email. Also run `npm run typecheck`,
+`npm run lint`, and the existing dashboard/security tests.
+
 ## Cloudflare Turnstile
 
 Registration for details, event registration, and event question forms use a visible Cloudflare Turnstile check. Create a **Managed** Turnstile widget for your site hostname in the Cloudflare dashboard. Configure both keys in `apps/web/.env` before running the site (use the same values in your hosting environment when publishing):

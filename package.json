@@ -9,6 +9,7 @@
     "test:security": "node --test tests/submission-security.test.mjs",
     "test:privacy": "node --test tests/privacy-consent.test.mjs",
     "test:dashboard": "npm run build:cloudflare && node --test tests/member-events.test.mjs tests/member-dashboard-api.test.mjs",
+    "test:classes": "npm run build:cloudflare && node --test tests/recurring-classes.test.mjs tests/recurring-backend.test.mjs",
     "setup": "bun install",
     "dev": "node --env-file-if-exists=.env scripts/dev.mjs",
     "build": "concurrently --raw \"npm run build --prefix apps/web\"",

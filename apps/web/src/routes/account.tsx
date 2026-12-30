@@ -7,7 +7,7 @@ import { requireAuth } from '@/lib/require-auth';
 import { useAuth } from '@/hooks/use-auth';
 import pb from '@/lib/pocketbase-client';
 import { formatEventDate, formatEventTime, isPast } from '@/lib/events';
-import type { MemberEvent } from '@/lib/member-events';
+import type { MemberClass, MemberEvent } from '@/lib/member-events';
 
 export function meta({ matches, location }: Route.MetaArgs) {
   return seo({ matches, location }, {
@@ -26,12 +26,12 @@ export async function clientLoader() {
       pb.authStore.clear();
       throw redirect('/login');
     }
-    if (!response.ok) return { user, events: [] as MemberEvent[], error: true };
-    const data = await response.json() as { items: MemberEvent[] };
-    return { user, events: data.items, error: false };
+    if (!response.ok) return { user, events: [] as MemberEvent[], classes: [] as MemberClass[], error: true };
+    const data = await response.json() as { items: MemberEvent[]; classes?: MemberClass[] };
+    return { user, events: data.items, classes: data.classes || [], error: false };
   } catch (error) {
     if (error instanceof Response) throw error;
-    return { user, events: [] as MemberEvent[], error: true };
+    return { user, events: [] as MemberEvent[], classes: [] as MemberClass[], error: true };
   }
 }
 clientLoader.hydrate = true as const;
@@ -41,7 +41,7 @@ export function HydrateFallback() {
 }
 
 export default function Account({ loaderData }: Route.ComponentProps) {
-  const { user, events, error } = loaderData;
+  const { user, events, classes, error } = loaderData;
   const { logout } = useAuth();
   const navigate = useNavigate();
   const revalidator = useRevalidator();
@@ -56,7 +56,7 @@ export default function Account({ loaderData }: Route.ComponentProps) {
       <header className="member-heading">
         <div>
           <span className="eyebrow">YOUR ACCOUNT</span>
-          <h1 className="page-title">My <span>events</span></h1>
+          <h1 className="page-title">My classes <span>& events</span></h1>
           <p>{typeof user.name === 'string' && user.name ? `${user.name} · ` : ''}{user.email}</p>
         </div>
         <div className="member-actions">
@@ -75,6 +75,18 @@ export default function Account({ loaderData }: Route.ComponentProps) {
         </div>
       ) : (
         <>
+          {classes.length > 0 && <section className="member-classes" aria-label="Your ongoing classes">
+            <h2>My classes</h2>
+            <div className="member-event-list">{classes.map(item => <article className="member-event" key={item.id}>
+              <div className="member-event-info"><span className="member-registration-status">{item.active ? 'Joined' : 'Paused'}</span>
+                <h2><Link to={`/classes/${item.id}`}>{item.title}</Link></h2><p>{item.schedule}</p>
+                {item.nextSession ? <p><CalendarDays size={16} aria-hidden="true" />Next: {formatEventDate(item.nextSession.date)} · {formatEventTime(item.nextSession.date)}</p> : <p>No upcoming dates scheduled yet.</p>}
+                {item.nextSession?.location && <p><MapPin size={16} aria-hidden="true" />{item.nextSession.location}</p>}
+              </div>
+              <div className="member-actions"><Link className="button button-dark" to={`/classes/${item.id}`}>View class</Link>{item.whatsappUrl && <a className="button button-light" href={item.whatsappUrl} target="_blank" rel="noopener noreferrer">Join WhatsApp group</a>}</div>
+            </article>)}</div>
+          </section>}
+          <h2>My session registrations</h2>
           <div className="member-tabs" aria-label="Event registrations">
             <button type="button" aria-pressed={tab === 'upcoming'} onClick={() => setTab('upcoming')}>Upcoming ({upcoming.length})</button>
             <button type="button" aria-pressed={tab === 'past'} onClick={() => setTab('past')}>Past ({past.length})</button>
@@ -84,13 +96,13 @@ export default function Account({ loaderData }: Route.ComponentProps) {
               {list.map(event => (
                 <article className="member-event" key={event.id}>
                   <div className="member-event-info">
-                    <span className="member-registration-status">Registered</span>
+                    <span className="member-registration-status">{event.cancelled ? 'Cancelled' : 'Registered'}</span>
                     <h2><Link to={`/events/${event.id}`}>{event.title}</Link></h2>
                     <p><CalendarDays size={16} aria-hidden="true" />{formatEventDate(event.date)} · {formatEventTime(event.date)}</p>
                     {event.location && <p><MapPin size={16} aria-hidden="true" />{event.location}</p>}
                     <small>Registered {formatEventDate(event.registeredAt)}</small>
                   </div>
-                  <Link className="button button-dark" to={`/events/${event.id}`}>View event</Link>
+                  <div className="member-actions"><Link className="button button-dark" to={`/events/${event.id}`}>View event</Link>{event.whatsappUrl && !event.cancelled && <a className="button button-light" href={event.whatsappUrl} target="_blank" rel="noopener noreferrer">Join WhatsApp group</a>}</div>
                 </article>
               ))}
             </section>

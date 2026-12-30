@@ -1,11 +1,12 @@
 import { ClientResponseError } from 'pocketbase';
 import { apiError, json, withApi } from '@/lib/api.server';
-import { pocketbaseAsUser, pocketbasePublic } from '@/lib/pocketbase-public.server';
+import { pocketbaseAsUser } from '@/lib/pocketbase-public.server';
 import { pocketbaseAdmin } from '@/lib/pocketbase-client.server';
 import { readySubmissionDb, submissionDbFrom } from '@/lib/submission-store.server';
 import { readMemberRegistrations } from '@/lib/member-registration-store.server';
-import { buildMemberEvents, memberEventIds, type MemberIdentity, type MemberRegistration } from '@/lib/member-events';
+import { buildMemberClasses, buildMemberEvents, memberEventIds, memberSeriesIds, type MemberIdentity, type MemberRegistration } from '@/lib/member-events';
 import type { EventItem } from '@/lib/events';
+import type { ClassSeries } from '@/lib/recurring-classes';
 
 const myEvents = withApi(async ({ request, context }) => {
   if (request.method !== 'POST') return apiError(405, 'Method not allowed');
@@ -35,15 +36,31 @@ const myEvents = withApi(async ({ request, context }) => {
     await readySubmissionDb(db);
     records.push(...await readMemberRegistrations(db, member));
   }
-  const publicClient = pocketbasePublic(request);
+  const classCache = new Map<string, Promise<ClassSeries | null>>();
+  const getClass = (id: string) => {
+    if (!classCache.has(id)) classCache.set(id, pocketbaseAdmin.getRecord<ClassSeries>('class_series', id).catch(error => {
+      if (error instanceof ClientResponseError && error.status === 404) return null;
+      throw error;
+    }));
+    return classCache.get(id)!;
+  };
+  // Only fetch private links after ownership has been established above.
   const events = await Promise.all(memberEventIds(records, member).map(async id => {
-    try { return await publicClient.getRecord<EventItem>('events', id); }
+    try {
+      const event = await pocketbaseAdmin.getRecord<EventItem>('events', id);
+      if (!event.whatsappUrl && event.seriesId) event.whatsappUrl = (await getClass(event.seriesId))?.whatsappUrl;
+      return event;
+    }
     catch (error) {
       if (error instanceof ClientResponseError && error.status === 404) return null;
       throw error;
     }
   }));
-  return json({ items: buildMemberEvents(records, events.filter((event): event is EventItem => event !== null), member) });
+  const classes = (await Promise.all(memberSeriesIds(records, member).map(getClass))).filter((item): item is ClassSeries => item !== null);
+  const sessions = (await Promise.all(classes.map(async item => (await pocketbaseAdmin.listRecords<EventItem>('events', {
+    filter: pocketbaseAdmin.filter('seriesId = {:id} && cancelled = false && date >= {:now}', { id: item.id, now: new Date().toISOString() }), sort: 'date', perPage: 1,
+  })).items))).flat();
+  return json({ items: buildMemberEvents(records, events.filter((event): event is EventItem => event !== null), member), classes: buildMemberClasses(records, classes, sessions, member) });
 });
 
 export const action = myEvents;

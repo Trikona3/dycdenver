@@ -1,5 +1,6 @@
 import { createRequestHandler, RouterContextProvider } from 'react-router';
 import { submissionDbContext, type SubmissionDb } from '@/lib/submission-store.server';
+import { extendClassSchedules } from '@/lib/recurring-classes.server';
 
 type WorkerEnv = {
 	ASSETS: { fetch(request: Request): Promise<Response> };
@@ -13,6 +14,9 @@ const handleRequest = createRequestHandler(
 );
 
 export default {
+	async scheduled(): Promise<void> {
+		await extendClassSchedules();
+	},
 	async fetch(request: Request, env: WorkerEnv): Promise<Response> {
 		const url = new URL(request.url);
 		if (url.hostname === 'www.dycdenver.org') {

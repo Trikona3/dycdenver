@@ -26,7 +26,7 @@ export function meta({ matches, location, loaderData }: Route.MetaArgs) {
 export async function loader({ request, params }: Route.LoaderArgs) {
   try {
     const pb = pocketbasePublic(request);
-    const event = await pb.getRecord<EventItem>('events', params.id);
+    const { whatsappUrl: _privateInvite, ...event } = await pb.getRecord<EventItem>('events', params.id);
     const relatedEvents = event.title.startsWith('Srimad Bhagavad Gita Parayanam')
       ? await pb.listRecords<EventItem>('events', {
           perPage: 500,
@@ -35,7 +35,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
         })
       : null;
     const events = relatedEvents
-      ? getJanuaryGitaParayanamEvents(relatedEvents.items)
+      ? getJanuaryGitaParayanamEvents(relatedEvents.items.filter(item => !item.cancelled).map(({ whatsappUrl: _invite, ...item }) => item))
       : [];
     return { event, events };
   } catch (error) {

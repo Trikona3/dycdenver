@@ -12,7 +12,7 @@ export function Upcoming({ events, unavailable }: { events: EventItem[]; unavail
       </div>
       <div className="upcoming-list">
         {events.map(event => (
-          <Link className="upcoming-item" key={event.id} to={`/events/${event.id}`}>
+          <Link className="upcoming-item" key={event.id} to={event.seriesId ? `/classes/${event.seriesId}` : `/events/${event.id}`}>
             <div>
               <h3>{event.title}</h3>
               <p>Starting {formatEventDate(event.date)}</p>

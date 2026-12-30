@@ -14,7 +14,22 @@ export type EventItem = {
   capacity: number;
   created: string;
   updated: string;
+  seriesId?: string;
+  occurrenceDate?: string;
+  isException?: boolean;
+  cancelled?: boolean;
+  scheduleCancelled?: boolean;
+  whatsappUrl?: string;
 };
+
+export function distinctClassEvents(events: EventItem[]): EventItem[] {
+  const seen = new Set<string>();
+  return events.filter(event => {
+    if (!event.seriesId) return true;
+    if (seen.has(event.seriesId)) return false;
+    seen.add(event.seriesId); return true;
+  });
+}
 
 /** Display dates consistently in Denver time on both server and client. */
 export function formatEventDate(dateStr: string): string {

@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { Calendar, Clock, MapPin, ArrowRight } from 'lucide-react';
 import type { EventItem } from '@/lib/events';
-import { formatEventDate, formatEventTime, isJanuaryGitaParayanamEvent, isPast } from '@/lib/events';
+import { distinctClassEvents, formatEventDate, formatEventTime, isJanuaryGitaParayanamEvent, isPast } from '@/lib/events';
 
 function EventCard({ event, archived }: { event: EventItem; archived: boolean }) {
   const imageUrl = event.imageUrl || (isJanuaryGitaParayanamEvent(event) ? '/gita-parayanam-krishna-arjuna.svg' : '');
 
   return (
-    <Link to={`/events/${event.id}`} className={`event-card${archived ? ' archive-card' : ''}`}>
+    <Link to={event.seriesId ? `/classes/${event.seriesId}` : `/events/${event.id}`} className={`event-card${archived ? ' archive-card' : ''}`}>
       <div className="event-card-image">
         {imageUrl ? <img src={imageUrl} alt={event.title} loading="lazy" /> : null}
         <span className="event-type-badge">{event.type}</span>
@@ -33,7 +33,7 @@ function EventCard({ event, archived }: { event: EventItem; archived: boolean })
         </div>
         <div className="event-card-actions">
           <span className="button button-light">
-            {archived ? 'View details' : 'Register'} <ArrowRight size={15} />
+            {event.seriesId ? 'View class & dates' : archived ? 'View details' : 'Register'} <ArrowRight size={15} />
           </span>
         </div>
       </div>
@@ -44,12 +44,12 @@ function EventCard({ event, archived }: { event: EventItem; archived: boolean })
 export function EventsPage({ events, embedded = false }: { events: EventItem[]; embedded?: boolean }) {
   const [tab, setTab] = useState<'upcoming' | 'archive'>('upcoming');
   const now = new Date();
-  const upcoming = events
+  const upcoming = distinctClassEvents(events
     .filter((e) => !isPast(e, now))
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-  const archived = events
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()));
+  const archived = distinctClassEvents(events
     .filter((e) => isPast(e, now))
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
   const list = tab === 'upcoming' ? upcoming : archived;
 
   return (

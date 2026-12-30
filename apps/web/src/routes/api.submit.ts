@@ -8,6 +8,8 @@ import { createSubmissionSchema } from '@/lib/submission-validation';
 import { submissionDbFrom, saveSubmission } from '@/lib/submission-store.server';
 import { pocketbaseAsUser, pocketbasePublic } from '@/lib/pocketbase-public.server';
 import logger from '@/lib/logger.server';
+import type { EventItem } from '@/lib/events';
+import { denverDay, safeWhatsappUrl, type ClassSeries } from '@/lib/recurring-classes';
 
 const schema = createSubmissionSchema(programmes.map(item => item.title));
 const allowSubmission = createRateLimiter({ maxRequests: 5, windowSeconds: 600 });
@@ -34,6 +36,7 @@ const submitAction = withApi(async ({ request, context }) => {
     consentRecordedAt: new Date().toISOString(),
   } : data;
   const db = submissionDbFrom(context);
+  let whatsappUrl = '';
   if (submission.type === 'registration') {
     const authorization = request.headers.get('authorization');
     if (authorization) {
@@ -42,8 +45,30 @@ const submitAction = withApi(async ({ request, context }) => {
       if (!auth) return apiError(401, 'Please sign in again before registering with your account.');
       recordData.accountId = auth.user.id;
     }
-    const publicClient = pocketbasePublic(request);
-    await Promise.all(submission.event.map(eventId => publicClient.getRecord('events', eventId)));
+    if (submission.registrationKind === 'series') {
+      const series = await pocketbaseAdmin.getRecord<ClassSeries>('class_series', submission.seriesId!);
+      if (!series.active || (series.untilDate && series.untilDate < denverDay())) return apiError(400, 'This class is not accepting registrations right now.');
+      recordData.seriesId = series.id;
+      whatsappUrl = safeWhatsappUrl(series.whatsappUrl);
+    } else {
+      const selected = await Promise.all(submission.event.map(eventId => pocketbaseAdmin.getRecord<EventItem>('events', eventId)));
+      if (selected.some(event => event.cancelled || new Date(event.endDate || event.date).getTime() < Date.now())) return apiError(400, 'Choose an upcoming session that has not been cancelled.');
+      const parents = new Map<string, ClassSeries>();
+      for (const event of selected) {
+        if (!event.seriesId) continue;
+        let series = parents.get(event.seriesId);
+        if (!series) { series = await pocketbaseAdmin.getRecord<ClassSeries>('class_series', event.seriesId); parents.set(series.id, series); }
+        if (!series.active || (series.excludedDates || []).includes(event.occurrenceDate || '') || (series.untilDate && (event.occurrenceDate || '') > series.untilDate)) return apiError(400, 'This class session is no longer available. Choose another date.');
+      }
+      // The series association comes from the selected session, never from a
+      // caller-supplied class ID. A one-off remains a session registration.
+      recordData.seriesId = selected.length === 1 ? selected[0].seriesId || '' : '';
+      if (selected.length === 1) {
+        const event = selected[0];
+        whatsappUrl = safeWhatsappUrl(event.whatsappUrl);
+        if (!whatsappUrl && event.seriesId) whatsappUrl = safeWhatsappUrl(parents.get(event.seriesId)?.whatsappUrl);
+      }
+    }
   } else if (submission.type === 'question') {
     await pocketbasePublic(request).getRecord('events', submission.event);
   }
@@ -59,6 +84,8 @@ const submitAction = withApi(async ({ request, context }) => {
           email: submission.email,
           eventIds: submission.event,
           gitaPledge: submission.gitaPledge,
+          seriesId: recordData.seriesId,
+          registrationKind: submission.registrationKind,
         },
       });
     } catch (error) {
@@ -67,10 +94,11 @@ const submitAction = withApi(async ({ request, context }) => {
         error: 'Your registration was saved, but the confirmation email could not be sent. Please contact us instead of submitting again.',
         registrationSaved: true,
         id: record.id,
+        whatsappUrl,
       }, { status: 502 });
     }
   }
-  return json({ ok: true, id: record.id });
+  return json({ ok: true, id: record.id, ...(submission.type === 'registration' ? { whatsappUrl } : {}) });
 });
 
 export const action = submitAction;

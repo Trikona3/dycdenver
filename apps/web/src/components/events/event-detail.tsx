@@ -9,6 +9,7 @@ import { ShareButtons } from '@/components/events/share-buttons';
 
 export function EventDetail({ event, events = [] }: { event: EventItem; events?: EventItem[] }) {
   const past = isPast(event);
+  const closed = past || event.cancelled;
   const imageUrl = event.imageUrl || (isJanuaryGitaParayanamEvent(event) ? '/gita-parayanam-krishna-arjuna.svg' : '');
   const upcomingGitaEvents = getJanuaryGitaParayanamEvents(events).filter(gitaEvent => !isPast(gitaEvent));
   const eventOptions = isJanuaryGitaParayanamEvent(event) && upcomingGitaEvents.length
@@ -25,7 +26,7 @@ export function EventDetail({ event, events = [] }: { event: EventItem; events?:
       <div className="event-detail-head">
         <span className="eyebrow" style={{ color: 'var(--clay)' }}>
           {event.type.toUpperCase()}
-          {past ? ' · ARCHIVED' : ''}
+          {event.cancelled ? ' · CANCELLED' : past ? ' · ARCHIVED' : ''}
         </span>
         <h1 className="page-title">{event.title}</h1>
         <div className="event-detail-meta">
@@ -71,11 +72,11 @@ export function EventDetail({ event, events = [] }: { event: EventItem; events?:
         <div className="event-side">
           <div>
             <h3 style={{ fontSize: 20, fontWeight: 500, marginBottom: 14 }}>
-              {past ? 'This event has passed' : eventOptions ? 'Register to recite with the team' : 'Register'}
+              {event.cancelled ? 'This session is cancelled' : past ? 'This event has passed' : eventOptions ? 'Register to recite with the team' : 'Attend this session'}
             </h3>
-            {past ? (
+            {closed ? (
               <p style={{ color: 'var(--subtle)', lineHeight: 1.7 }}>
-                Registration is closed for this past event. See our{' '}
+                Registration is closed for this session. See our{' '}
                 <Link to="/events" style={{ color: 'var(--clay)' }}>
                   upcoming events
                 </Link>{' '}
@@ -88,6 +89,7 @@ export function EventDetail({ event, events = [] }: { event: EventItem; events?:
                 showGitaPledge={isJanuaryGitaParayanamEvent(event)}
               />
             )}
+            {event.seriesId && <p className="account-alternative"><Link to={`/classes/${event.seriesId}`}>Join the ongoing class or see its schedule</Link></p>}
             <details className="event-question" onToggle={(e) => setQuestionOpen(e.currentTarget.open)}>
               <summary>Have a question? <ChevronDown size={16} aria-hidden="true" /></summary>
               {questionOpen ? <QuestionForm eventId={event.id} /> : null}

@@ -3,6 +3,7 @@ import { Trash2, Pencil, Plus, Check } from 'lucide-react';
 import pb from '@/lib/pocketbase-client';
 import type { EventItem, EventType } from '@/lib/events';
 import { formatEventDate } from '@/lib/events';
+import { ClassManager } from '@/components/events/class-manager';
 
 async function adminRequest(payload: Record<string, unknown>) {
   const response = await fetch('/api/admin', {
@@ -10,8 +11,9 @@ async function adminRequest(payload: Record<string, unknown>) {
     headers: { 'Content-Type': 'application/json', Authorization: pb.authStore.token },
     body: JSON.stringify(payload),
   });
-  if (!response.ok) throw new Error('Could not complete the administrative request.');
-  return response.json();
+  const result = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(typeof result?.error === 'string' ? result.error : 'Could not complete the administrative request.');
+  return result;
 }
 
 type Registration = {
@@ -22,6 +24,8 @@ type Registration = {
   remarks?: string;
   accountConsent: boolean;
   gitaPledge: boolean;
+  registrationKind?: 'session' | 'series';
+  seriesTitle?: string;
   created: string;
   expand?: { event?: EventItem | EventItem[] };
 };
@@ -77,17 +81,14 @@ function EventForm({
       locationUrl: String(fd.get('locationUrl') || ''),
       imageUrl: String(fd.get('imageUrl') || ''),
       capacity: Number(fd.get('capacity') || 0),
+      whatsappUrl: String(fd.get('whatsappUrl') || ''),
     };
     try {
-      if (event) {
-        await pb.collection('events').update(event.id, payload);
-      } else {
-        await pb.collection('events').create(payload);
-      }
+      await adminRequest({ operation: 'save_event', id: event?.id, data: payload });
       onSaved();
     } catch (err: unknown) {
       const e = err as { response?: { message?: string } };
-      setError(e?.response?.message || 'Could not save. Please try again.');
+      setError(err instanceof Error ? err.message : e?.response?.message || 'Could not save. Please try again.');
       setBusy(false);
     }
   }
@@ -137,6 +138,7 @@ function EventForm({
         <label>
           Image URL<input name="imageUrl" type="url" defaultValue={event?.imageUrl || ''} />
         </label>
+        <label>WhatsApp group invite (optional)<input name="whatsappUrl" type="url" defaultValue={event?.whatsappUrl || ''} placeholder="https://chat.whatsapp.com/…" /></label>
         {error ? <p className="field-error">{error}</p> : null}
         <div style={{ display: 'flex', gap: 10 }}>
           <button type="submit" className="button button-light" disabled={busy} style={{ minHeight: 44 }}>
@@ -152,7 +154,8 @@ function EventForm({
 }
 
 export function AdminPanel() {
-  const [tab, setTab] = useState<'events' | 'registrations' | 'questions'>('events');
+  const [sourceEvent, setSourceEvent] = useState<EventItem | null>(null);
+  const [tab, setTab] = useState<'events' | 'series' | 'registrations' | 'questions'>('events');
   const [events, setEvents] = useState<EventItem[]>([]);
   const [regs, setRegs] = useState<Registration[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -163,7 +166,7 @@ export function AdminPanel() {
   const [answerText, setAnswerText] = useState('');
 
   async function loadEvents() {
-    const list = await pb.collection('events').getFullList({ sort: '-date' });
+    const { items: list } = await adminRequest({ operation: 'list_events' });
     setEvents(list as unknown as EventItem[]);
   }
   async function loadRegs() {
@@ -207,7 +210,7 @@ export function AdminPanel() {
             MANAGEMENT
           </span>
           <h1 className="page-title">
-            Manage <span>events</span>
+            Manage <span>classes & events</span>
           </h1>
         </div>
         {tab === 'events' && !showForm ? (
@@ -226,6 +229,7 @@ export function AdminPanel() {
       </div>
 
       <div className="admin-tabs">
+        <button type="button" className={tab === 'series' ? 'selected' : ''} onClick={() => setTab('series')}>Recurring classes</button>
         <button type="button" className={tab === 'events' ? 'selected' : ''} onClick={() => setTab('events')}>
           Events
         </button>
@@ -240,6 +244,7 @@ export function AdminPanel() {
           Questions
         </button>
       </div>
+      {tab === 'series' && <ClassManager request={adminRequest} sourceEvent={sourceEvent} onSourceComplete={() => { setSourceEvent(null); loadEvents(); }} />}
 
       {tab === 'events' &&
         (showForm ? (
@@ -271,13 +276,14 @@ export function AdminPanel() {
               </tr>
             </thead>
             <tbody>
-              {events.map((e) => (
+              {events.filter(event => !event.seriesId).map((e) => (
                 <tr key={e.id}>
                   <td>{formatEventDate(e.date)}</td>
                   <td style={{ color: 'var(--chalk)' }}>{e.title}</td>
                   <td>{e.type}</td>
                   <td>{e.location || '—'}</td>
                   <td className="actions">
+                    {e.type === 'class' && <button type="button" className="icon-btn" onClick={() => { setSourceEvent(e); setTab('series'); }}>Make recurring</button>}
                     <button
                       type="button"
                       className="icon-btn"
@@ -309,7 +315,8 @@ export function AdminPanel() {
                 <th>Name</th>
                 <th>Email</th>
                 <th>Phone</th>
-                <th>Recitations</th>
+                <th>Class / event</th>
+                <th>Registration</th>
                 <th>Remarks</th>
                 <th>Gita pledge</th>
                 <th>Account</th>
@@ -322,7 +329,8 @@ export function AdminPanel() {
                   <td style={{ color: 'var(--chalk)' }}>{r.name}</td>
                   <td>{r.email}</td>
                   <td>{r.phone}</td>
-                  <td>{(Array.isArray(r.expand?.event) ? r.expand.event : r.expand?.event ? [r.expand.event] : []).map(event => event.title).join(', ') || '—'}</td>
+                  <td>{r.seriesTitle || (Array.isArray(r.expand?.event) ? r.expand.event : r.expand?.event ? [r.expand.event] : []).map(event => event.title).join(', ') || '—'}</td>
+                  <td>{r.registrationKind === 'series' ? 'Whole class' : 'Specific session'}</td>
                   <td style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxWidth: 280 }}>{r.remarks || '—'}</td>
                   <td>{r.gitaPledge ? 'Yes' : 'No'}</td>
                   <td>{r.accountConsent ? 'Yes' : 'No'}</td>

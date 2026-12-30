@@ -14,7 +14,7 @@ import { Volunteer } from '@/components/home/volunteer';
 import { EventCalendar } from '@/components/events/event-calendar';
 import { EventsPage } from '@/components/events/events-page';
 import { listPublicEvents } from '@/lib/events.server';
-import { getJanuaryGitaParayanamEvents, isPast } from '@/lib/events';
+import { distinctClassEvents, getJanuaryGitaParayanamEvents, isPast } from '@/lib/events';
 
 export async function loader({ request }: Route.LoaderArgs) {
   const now = new Date();
@@ -24,7 +24,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     return {
       events,
       today,
-      upcoming: events.filter(event => event.type === 'class' && !isPast(event, now)).slice(0, 3),
+      upcoming: distinctClassEvents(events.filter(event => event.type === 'class' && !isPast(event, now))).slice(0, 3),
       scheduleUnavailable: false,
       gitaEvents: getJanuaryGitaParayanamEvents(events),
     };

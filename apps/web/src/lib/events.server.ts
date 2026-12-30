@@ -8,7 +8,7 @@ export async function listPublicEvents(request: Request): Promise<EventItem[]> {
   let totalPages = 1;
   do {
     const result = await pb.listRecords<EventItem>('events', { page, perPage: 500, sort: 'date' });
-    events.push(...result.items);
+    events.push(...result.items.filter(event => !event.cancelled).map(({ whatsappUrl: _privateInvite, ...event }) => event));
     totalPages = result.totalPages;
     page += 1;
   } while (page <= totalPages);
