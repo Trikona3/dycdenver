@@ -52,6 +52,7 @@ export function GitaParayanamPopup({ events }: { events: EventItem[] }) {
   return (
     <Dialog open={open && !cookieBannerOpen} onOpenChange={onOpenChange}>
       <DialogContent className="gita-dialog">
+        <div className="gita-dialog-layout">
         <div className="gita-dialog-intro">
           <div className="gita-dialog-art">
             <img
@@ -61,7 +62,7 @@ export function GitaParayanamPopup({ events }: { events: EventItem[] }) {
           </div>
           <p className="gita-dialog-eyebrow">A meaningful start to 2027</p>
           <DialogTitle>Chant the Bhagavad Gita with us</DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="gita-dialog-description">
             Join Om Yoga Denver at Sai Baba Temple for these January recitations.
           </DialogDescription>
           <ul className="gita-dialog-dates">
@@ -102,6 +103,7 @@ export function GitaParayanamPopup({ events }: { events: EventItem[] }) {
               </Link>
             </>
           )}
+        </div>
         </div>
       </DialogContent>
     </Dialog>
