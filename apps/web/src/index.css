@@ -469,7 +469,7 @@ details[open] .expand-icon svg, .faq details[open] summary svg { transform: rota
 .events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
 .event-card { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; transition: transform .2s ease, border-color .2s ease; }
 .event-card:hover { transform: translateY(-3px); border-color: var(--clay); }
-.event-card-image { height: 160px; background: linear-gradient(135deg, var(--clay) 0%, var(--gold) 100%); position: relative; }
+.event-card-image { height: 320px; background: linear-gradient(135deg, var(--clay) 0%, var(--gold) 100%); position: relative; }
 .event-card-image img { width: 100%; height: 100%; object-fit: cover; }
 .event-type-badge { position: absolute; top: 12px; left: 12px; background: rgb(var(--chalk-rgb) / .88); color: var(--charcoal); padding: 5px 11px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; border-radius: 3px; font-weight: 600; }
 .event-card-body { padding: 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
@@ -510,8 +510,9 @@ details[open] .expand-icon svg, .faq details[open] summary svg { transform: rota
 .gita-dialog-copy h2 { margin: 0; font-size: clamp(28px, 3vw, 38px); }
 @media (min-width: 768px) {
   .gita-dialog { height: min(90vh, 760px); grid-template-rows: minmax(0, 1fr); overflow: hidden; }
-  .gita-dialog-art { min-height: 0; }
-  .gita-dialog-art img { min-height: 0; }
+  .gita-dialog-art { display: flex; flex-direction: column; align-self: center; min-height: 0; max-height: 100%; }
+  .gita-dialog-art img { min-height: 0; height: auto; max-height: calc(min(90vh, 760px) - 112px); object-fit: contain; }
+  .gita-dialog-art span { position: static; padding: 14px 18px; background: none; }
   .gita-dialog-copy { min-height: 0; overflow-y: auto; }
 }
 .gita-dialog-copy [data-radix-dialog-description] { color: var(--subtle); font-size: 14px; line-height: 1.6; }
@@ -609,7 +610,6 @@ h2 { font-size: clamp(28px, 2.8vw, 38px); margin-top: 10px; }
 .footer-top { padding-bottom: 24px; gap: 24px; }
 .footer-top, [data-theme="midnight"] .footer-top { flex-direction: row; align-items: center; text-align: left; }
 .events-page, .event-detail { padding-top: 28px; padding-bottom: 40px; }
-.event-card-image { height: 120px; }
 .event-card-body { padding: 16px; }
 .event-detail-body { gap: 28px; }
 .event-side > div { padding: 18px; }
