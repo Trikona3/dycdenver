@@ -8,6 +8,24 @@ import { About } from '@/components/home/about';
 import { Community } from '@/components/home/community';
 import { Faq } from '@/components/home/faq';
 import { Contact } from '@/components/home/contact';
+import { GitaParayanamPopup } from '@/components/events/gita-parayanam-popup';
+import { pocketbasePublic } from '@/lib/pocketbase-public.server';
+import { getJanuaryGitaParayanamEvents, type EventItem } from '@/lib/events';
+
+export async function loader({ request }: Route.LoaderArgs) {
+  try {
+    const pb = pocketbasePublic(request);
+    const result = await pb.listRecords<EventItem>('events', {
+      perPage: 500,
+      sort: 'date',
+      filter: pb.filter('title ~ {:title}', { title: 'Srimad Bhagavad Gita Parayanam' }),
+    });
+    return { gitaEvents: getJanuaryGitaParayanamEvents(result.items) };
+  } catch (error) {
+    console.error('Unable to load January Gita Parayanam dates for the homepage popup.', error);
+    return { gitaEvents: [] };
+  }
+}
 
 export function meta({ matches, location }: Route.MetaArgs) {
   return seo({ matches, location }, {
@@ -22,10 +40,11 @@ export function meta({ matches, location }: Route.MetaArgs) {
   });
 }
 
-export default function HomePage() {
+export default function HomePage({ loaderData }: Route.ComponentProps) {
   const [programme, setProgramme] = useState('Not sure yet');
   return (
     <main className="home-page">
+      <GitaParayanamPopup events={loaderData.gitaEvents} />
       <Hero />
       <div className="home-section"><Programmes onEnquire={setProgramme} /></div>
       <div className="home-section"><About /></div>

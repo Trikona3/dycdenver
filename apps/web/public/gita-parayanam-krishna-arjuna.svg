@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="title description">
+  <title id="title">Krishna and Arjuna at Kurukshetra</title>
+  <desc id="description">An original, stylized illustration of Krishna guiding Arjuna's chariot beneath a golden dawn.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#172548"/>
+      <stop offset=".58" stop-color="#9a5738"/>
+      <stop offset="1" stop-color="#edb65f"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fff5c3"/>
+      <stop offset="1" stop-color="#efac49"/>
+    </linearGradient>
+    <linearGradient id="cloth" x2="1" y2="1">
+      <stop stop-color="#f4c55f"/>
+      <stop offset="1" stop-color="#ca7638"/>
+    </linearGradient>
+    <linearGradient id="blue" x2="0" y2="1">
+      <stop stop-color="#8dd2d7"/>
+      <stop offset="1" stop-color="#337b9e"/>
+    </linearGradient>
+    <linearGradient id="ground" x2="0" y2="1">
+      <stop stop-color="#654337"/>
+      <stop offset="1" stop-color="#18243a"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ffe9a7" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#ffe9a7" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <circle cx="850" cy="275" r="220" fill="url(#glow)"/>
+  <circle cx="850" cy="275" r="90" fill="url(#sun)" opacity=".95"/>
+  <path d="M0 450 140 360l93 58 146-123 144 148 127-108 151 115 118-99 115 93 166-126v212H0Z" fill="#26314a" opacity=".75"/>
+  <path d="m0 524 158-88 142 91 113-74 151 82 142-88 153 94 156-94 185 103v250H0Z" fill="url(#ground)"/>
+  <path d="M0 625c204-52 375-45 554-12 248 47 428 31 646-30v217H0Z" fill="#172337"/>
+  <g fill="#e1a650" opacity=".7">
+    <path d="m98 532 10-33 10 33zm-18 20 7-24 8 24zm121-32 9-30 9 30zm805 2 9-30 9 30zm72 26 7-23 8 23z"/>
+  </g>
+  <g stroke="#f1c36d" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M327 571h455l-33 124H360Z" fill="#8f4c37" stroke-width="9"/>
+    <path d="M344 599h420M356 628h402M368 657h382" fill="none" stroke-width="5" opacity=".7"/>
+    <path d="M366 695 315 758m401-63 56 63" fill="none" stroke-width="13"/>
+    <circle cx="567" cy="698" r="82" fill="#26334b" stroke-width="12"/>
+    <circle cx="567" cy="698" r="20" fill="#efb44f" stroke-width="8"/>
+    <path d="M567 617v162m-81-81h162m-138-57 114 114m0-114L510 755" fill="none" stroke-width="9"/>
+  </g>
+  <g stroke="#442e2e" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M420 543c-17-49-9-112 12-149 17-31 50-46 78-37 23 8 32 29 24 54l-17 73 38 57-105 27Z" fill="url(#blue)" stroke-width="10"/>
+    <path d="M428 432c-39 6-62-23-54-54 7-29 31-37 54-22l13 24-18 16 24 6" fill="#f3c75e" stroke-width="8"/>
+    <path d="M410 354c-3-47 20-67 54-62 30 4 41 22 38 47-8 44-50 67-92 54" fill="url(#cloth)" stroke-width="9"/>
+    <path d="m416 331 40-30 47 16-40 20-48 12m32-22 9-43" fill="url(#cloth)" stroke-width="8"/>
+    <path d="m480 446 51 24-35 77m-66-25 34 71" fill="none" stroke="url(#cloth)" stroke-width="21"/>
+    <path d="M528 450c35-30 58-26 72-2l-20 27-44-4" fill="none" stroke="#f3c75e" stroke-width="12"/>
+    <path d="M480 572h28" fill="none" stroke="#f3c75e" stroke-width="13"/>
+    <path d="M637 551c-16-56-6-117 21-153 23-29 62-34 90-13 22 16 22 43 2 66l-36 43 14 60-91 32Z" fill="#b4543e" stroke-width="10"/>
+    <path d="M646 423c-32 8-54-9-51-36 3-29 29-43 53-32l16 17-18 20 22 5" fill="#eeb763" stroke-width="8"/>
+    <path d="M644 349c6-40 31-57 63-47 31 10 39 34 25 62-18 37-55 49-93 29" fill="url(#cloth)" stroke-width="9"/>
+    <path d="m647 330 35-33 51 25-43 12-44 12m36-22 20-29" fill="#d88440" stroke-width="8"/>
+    <path d="m696 456 44 31-49 61m-61-24 14 62" fill="none" stroke="#eeb763" stroke-width="20"/>
+    <path d="m670 432 75-104m-5 106 31-93" fill="none" stroke="#f3d48f" stroke-width="6"/>
+    <path d="M758 572 807 331" fill="none" stroke="#f4d58c" stroke-width="7"/>
+    <path d="M758 347q32-33 58 0" fill="none" stroke="#f4d58c" stroke-width="6"/>
+  </g>
+  <g fill="none" stroke="#f4cf85" opacity=".55">
+    <path d="M0 174h250m70 0h90m490 0h300M80 208h160m610 0h230M202 267h95m608 2h155" stroke-width="2"/>
+    <path d="M40 748c105-35 211-35 315 0m480-15c92-28 181-28 275 0" stroke-width="3"/>
+  </g>
+</svg>

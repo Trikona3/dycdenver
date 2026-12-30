@@ -5,9 +5,10 @@ import { pocketbasePublic } from '@/lib/pocketbase-public.server';
 import type { EventItem } from '@/lib/events';
 import { EventDetail } from '@/components/events/event-detail';
 import { EventLoadError } from '@/components/events/event-load-error';
+import { getJanuaryGitaParayanamEvents } from '@/lib/events';
 
 export function meta({ matches, location, loaderData }: Route.MetaArgs) {
-  const ev = loaderData?.event as EventItem | undefined;
+  const ev = loaderData?.event;
   if (!ev) {
     return seo({ matches, location }, {
       title: 'Event not found',
@@ -24,8 +25,19 @@ export function meta({ matches, location, loaderData }: Route.MetaArgs) {
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   try {
-    const event = await pocketbasePublic(request).getRecord<EventItem>('events', params.id);
-    return { event };
+    const pb = pocketbasePublic(request);
+    const event = await pb.getRecord<EventItem>('events', params.id);
+    const relatedEvents = event.title.startsWith('Srimad Bhagavad Gita Parayanam')
+      ? await pb.listRecords<EventItem>('events', {
+          perPage: 500,
+          sort: 'date',
+          filter: pb.filter('title ~ {:title}', { title: 'Srimad Bhagavad Gita Parayanam' }),
+        })
+      : null;
+    const events = relatedEvents
+      ? getJanuaryGitaParayanamEvents(relatedEvents.items)
+      : [];
+    return { event, events };
   } catch (error) {
     if (error instanceof ClientResponseError && error.status === 404) {
       throw new Response('Event not found.', { status: 404 });
@@ -39,5 +51,5 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 }
 
 export default function EventRoute({ loaderData }: Route.ComponentProps) {
-  return <EventDetail event={loaderData.event} />;
+  return <EventDetail event={loaderData.event} events={loaderData.events} />;
 }

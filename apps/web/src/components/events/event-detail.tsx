@@ -2,13 +2,18 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowLeft, Calendar, Clock, MapPin, ExternalLink, ChevronDown } from 'lucide-react';
 import type { EventItem } from '@/lib/events';
-import { formatEventDate, formatEventTime, isPast } from '@/lib/events';
+import { formatEventDate, formatEventTime, formatGitaRegistrationOption, getJanuaryGitaParayanamEvents, isJanuaryGitaParayanamEvent, isPast } from '@/lib/events';
 import { RegisterForm } from '@/components/events/register-form';
 import { QuestionForm } from '@/components/events/question-form';
 import { ShareButtons } from '@/components/events/share-buttons';
 
-export function EventDetail({ event }: { event: EventItem }) {
+export function EventDetail({ event, events = [] }: { event: EventItem; events?: EventItem[] }) {
   const past = isPast(event);
+  const imageUrl = event.imageUrl || (isJanuaryGitaParayanamEvent(event) ? '/gita-parayanam-krishna-arjuna.svg' : '');
+  const upcomingGitaEvents = getJanuaryGitaParayanamEvents(events).filter(gitaEvent => !isPast(gitaEvent));
+  const eventOptions = upcomingGitaEvents.length
+    ? upcomingGitaEvents.map(gitaEvent => ({ eventId: gitaEvent.id, label: formatGitaRegistrationOption(gitaEvent) }))
+    : undefined;
   const [questionOpen, setQuestionOpen] = useState(false);
 
   return (
@@ -49,6 +54,9 @@ export function EventDetail({ event }: { event: EventItem }) {
 
       <div className="event-detail-body">
         <div className="event-detail-content">
+          {imageUrl ? (
+            <img className="event-detail-image" src={imageUrl} alt="Krishna guiding Arjuna's chariot on the battlefield of the Bhagavad Gita" />
+          ) : null}
           {event.summary ? (
             <p style={{ fontSize: 19, color: 'var(--chalk)', lineHeight: 1.7 }}>{event.summary}</p>
           ) : null}
@@ -59,7 +67,7 @@ export function EventDetail({ event }: { event: EventItem }) {
         <div className="event-side">
           <div>
             <h3 style={{ fontSize: 20, fontWeight: 500, marginBottom: 14 }}>
-              {past ? 'This event has passed' : 'Register'}
+              {past ? 'This event has passed' : eventOptions ? 'Register to recite with the team' : 'Register'}
             </h3>
             {past ? (
               <p style={{ color: 'var(--subtle)', lineHeight: 1.7 }}>
@@ -70,7 +78,7 @@ export function EventDetail({ event }: { event: EventItem }) {
                 for more.
               </p>
             ) : (
-              <RegisterForm eventId={event.id} />
+              <RegisterForm eventId={event.id} eventOptions={eventOptions} />
             )}
             <details className="event-question" onToggle={(e) => setQuestionOpen(e.currentTarget.open)}>
               <summary>Have a question? <ChevronDown size={16} aria-hidden="true" /></summary>
