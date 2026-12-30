@@ -44,7 +44,7 @@ Related release entry: RELEASE_NOTES.md, CF-001.
 
 Date: 2026-12-30 (America/Denver)
 
-Status: User published Hostinger mailbox DNS; DMARC restoration, propagation and actual delivery verification remain pending. Outgoing application sender setup remains blocked by account permissions.
+Status: Hostinger MX/SPF/DKIM verified through both public resolvers; duplicate DMARC records need consolidation. Actual delivery is unverified. Outgoing application sender setup remains blocked by account permissions.
 
 - Inspect existing mail settings and available Cloudflare permissions without exposing credentials.
 - Configure the existing Cloudflare Email Sending integration for the established sender info@dycdenver.org if the account and domain are authorized. Do not rotate AUTH_SECRET or change account credentials.
@@ -81,6 +81,12 @@ Hostinger follow-up result:
 Planned: The user supplied a Cloudflare screenshot showing two Hostinger MX records, three DNS-only DKIM CNAMEs and an updated SPF record. Verify the complete public values, check whether DMARC remains present, and report DNS readiness separately from actual mailbox delivery. This verification will not change live DNS or send mail.
 
 Result: Public Cloudflare DNS now returns the correct MX servers with priorities 5/10, one Hostinger SPF record and all three expected DKIM CNAMEs. Google DNS confirms SPF and DKIM but its MX lookup still returns the earlier empty response, indicating resolver propagation is incomplete. Both resolvers return NXDOMAIN for _dmarc.dycdenver.org; the previous strict DMARC record is no longer present. Advise restoring its exact prior value, v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s;. Actual mailbox send/receive delivery has not been tested. No live DNS records or application code were changed by this verification. These findings supersede the earlier missing MX/SPF/DKIM snapshot.
+
+### DMARC restoration recheck
+
+Planned: Following the user's confirmation that DMARC was restored, recheck MX, SPF, DKIM and DMARC using Cloudflare and Google public DNS. Record whether resolver results agree. Do not send mail or change live DNS.
+
+Result: Both Cloudflare and Google public DNS now agree on the correct Hostinger MX servers (priorities 5/10), one correct SPF record and all three DKIM CNAMEs. DMARC is present twice: a Cloudflare reporting policy with p=none and the restored strict policy with p=reject; sp=reject; adkim=s; aspf=s;. Advise consolidating these into one strict DMARC TXT record while retaining the existing Cloudflare rua reporting destination. Multiple DMARC policies must not coexist at _dmarc. No live DNS changes, mail sending or application changes were performed. Actual mailbox delivery remains unverified.
 
 ## CF-003: Commit the Cloudflare migration
 

@@ -49,6 +49,10 @@ User-applied DNS check planned: Verify the complete public Hostinger MX, SPF and
 
 User-applied DNS check result: Cloudflare public DNS confirms both Hostinger MX records (priorities 5/10), one correct SPF record and all three expected DKIM CNAMEs. Google public DNS confirms SPF/DKIM but still returns no MX records, so propagation is incomplete. Both resolvers return NXDOMAIN for _dmarc; restore the prior strict DMARC policy documented in CLOUDFLARE.md. Actual mailbox delivery and outgoing application mail remain unverified. No live DNS or application code changed during this check.
 
+DMARC restoration recheck planned: Following the user's confirmation, verify Hostinger mail records and the restored DMARC policy through Cloudflare and Google public DNS. No live DNS change or mail sending is part of this check.
+
+DMARC restoration recheck result: Both resolvers now confirm correct MX/SPF/DKIM values. They return two DMARC policies: a Cloudflare p=none reporting policy and the restored strict p=reject policy. Consolidate them into one strict record retaining the existing Cloudflare rua reporting destination. Mailbox delivery and outgoing application mail remain unverified. This check changed only project notes.
+
 ## Unreleased - CF-003: Migration source commit
 
 Status: Committed locally on 2026-12-30; not pushed.
