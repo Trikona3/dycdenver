@@ -45,6 +45,10 @@ Planned Hostinger follow-up: Recheck public mail records and DNS access, identif
 
 Hostinger follow-up result: The user chose to retain the existing Hostinger mailbox. Public DNS still lacks MX and standard Hostinger DKIM records; SPF is v=spf1 -all. DNS API access still returns HTTP 403, so no records were applied. Standard Hostinger Mail values and hPanel verification steps are prepared in CLOUDFLARE.md; the active mailbox product must be confirmed before applying them. Findings and instructions are recorded in this local documentation commit. Website and mailbox settings remain unchanged.
 
+User-applied DNS check planned: Verify the complete public Hostinger MX, SPF and DKIM values shown in the user's new screenshot, including the presence of DMARC. DNS verification does not establish mailbox delivery or outgoing application mail.
+
+User-applied DNS check result: Cloudflare public DNS confirms both Hostinger MX records (priorities 5/10), one correct SPF record and all three expected DKIM CNAMEs. Google public DNS confirms SPF/DKIM but still returns no MX records, so propagation is incomplete. Both resolvers return NXDOMAIN for _dmarc; restore the prior strict DMARC policy documented in CLOUDFLARE.md. Actual mailbox delivery and outgoing application mail remain unverified. No live DNS or application code changed during this check.
+
 ## Unreleased - CF-003: Migration source commit
 
 Status: Committed locally on 2026-12-30; not pushed.

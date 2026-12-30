@@ -44,7 +44,7 @@ Related release entry: RELEASE_NOTES.md, CF-001.
 
 Date: 2026-12-30 (America/Denver)
 
-Status: Hostinger mailbox retained by user decision; activation blocked by account permissions.
+Status: User published Hostinger mailbox DNS; DMARC restoration, propagation and actual delivery verification remain pending. Outgoing application sender setup remains blocked by account permissions.
 
 - Inspect existing mail settings and available Cloudflare permissions without exposing credentials.
 - Configure the existing Cloudflare Email Sending integration for the established sender info@dycdenver.org if the account and domain are authorized. Do not rotate AUTH_SECRET or change account credentials.
@@ -75,6 +75,12 @@ Hostinger follow-up result:
 - Added the documented standard Hostinger Mail MX/SPF/DKIM values to CLOUDFLARE.md for review, with hPanel confirmation required before applying because a Hostinger-sold Titan mailbox uses different values. Existing public records do not identify the active mailbox product.
 - Hostinger mailbox retention is decided. Remaining requirements are authorized DNS-edit access and confirmation of the mailbox's provider-specific records in hPanel. The outgoing Cloudflare sender onboarding remains a separate pending item.
 - Hostinger mailbox decision, DNS findings and prepared repair instructions are recorded in this local documentation commit. No application code or production deployment changed in this follow-up.
+
+### User-applied mail DNS verification
+
+Planned: The user supplied a Cloudflare screenshot showing two Hostinger MX records, three DNS-only DKIM CNAMEs and an updated SPF record. Verify the complete public values, check whether DMARC remains present, and report DNS readiness separately from actual mailbox delivery. This verification will not change live DNS or send mail.
+
+Result: Public Cloudflare DNS now returns the correct MX servers with priorities 5/10, one Hostinger SPF record and all three expected DKIM CNAMEs. Google DNS confirms SPF and DKIM but its MX lookup still returns the earlier empty response, indicating resolver propagation is incomplete. Both resolvers return NXDOMAIN for _dmarc.dycdenver.org; the previous strict DMARC record is no longer present. Advise restoring its exact prior value, v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s;. Actual mailbox send/receive delivery has not been tested. No live DNS records or application code were changed by this verification. These findings supersede the earlier missing MX/SPF/DKIM snapshot.
 
 ## CF-003: Commit the Cloudflare migration
 

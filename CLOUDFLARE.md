@@ -91,10 +91,14 @@ Incoming mail must stay with the existing Hostinger mailbox, as confirmed by
 the user on 2026-12-30. Do not enable Cloudflare incoming forwarding or migrate
 the mailbox. Cloudflare remains the DNS and website provider.
 
-The follow-up public DNS check found no MX records, no standard Hostinger DKIM
-CNAMEs, and the apex SPF policy v=spf1 -all. The existing DMARC policy is
-v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s;. DNS API access still returns
-HTTP 403; none of these records has been changed.
+After the user applied mail records, Cloudflare public DNS confirms both
+Hostinger MX records, the Hostinger SPF record and all three DKIM CNAMEs below.
+Google public DNS confirms SPF/DKIM but still returns the earlier empty MX
+response; propagation is incomplete. Both resolvers now return NXDOMAIN for
+_dmarc.dycdenver.org. Restore the previously present DMARC record as TXT at
+_dmarc, value v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s;, TTL Auto.
+The agent's DNS API access remains unavailable; this verification changed no
+live records. Actual mailbox send/receive delivery has not been tested.
 
 For standard Hostinger Mail, the provider documents these records:
 
@@ -108,11 +112,11 @@ For standard Hostinger Mail, the provider documents these records:
 | CNAME | hostingermail-c._domainkey | - | hostingermail-c.dkim.mail.hostinger.com |
 
 Source: [Hostinger Mail manual DNS setup](https://www.hostinger.com/support/8671319-set-up-a-domain-for-hostinger-email-manually/).
-These are prepared values, not an applied configuration. First confirm the
-mailbox service in Hostinger hPanel > Emails > Mailboxes > Domain settings;
+These are the standard Hostinger values now visible through Cloudflare public
+DNS. Confirm the mailbox service in Hostinger hPanel > Emails > Mailboxes > Domain settings;
 Hostinger-sold Titan mailboxes use different DNS values. Set mail CNAMEs to
 DNS-only in Cloudflare. Replace/merge the existing SPF record rather than
-adding a second SPF record. Leave the existing DMARC policy unchanged. Retain
+adding a second SPF record. Restore the prior DMARC policy described above. Retain
 the existing mailbox account and messages, website custom domains and
 KrishnArjuna mapping. Once authorized DNS access is available, apply the
 provider-confirmed values and verify DNS and mailbox delivery.
