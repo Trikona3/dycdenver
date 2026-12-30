@@ -1,0 +1,52 @@
+# Release notes
+
+## 2026-12-30 — CF-001: Cloudflare domain and database cutover
+
+Status: Live deployment verified; migration source committed locally with CF-003. Documentation and follow-up verification have not been pushed.
+
+### Live behavior observed
+
+- dycdenver.org and www.dycdenver.org serve the site through Cloudflare Workers with healthy HTTP 200 responses.
+- Cloudflare D1 is bound to the production Worker. Two migrated accounts and six events are present; account IDs, email addresses, roles, verification flags and password hashes match the source backup.
+- The initial backend SQL migration is recorded as applied.
+- The old Hostinger backend endpoint returns HTTP 410, and the separate KrishnArjuna subdomain remains available.
+
+### Limitations and pending work
+
+- Transactional email is not configured. Password-reset and verification emails remain unavailable.
+- No public MX records were found for dycdenver.org; incoming domain email needs configuration.
+- Migration source changes are committed locally in CF-003. The Git-triggered production deployment and its D1 migration permissions still need verification.
+- Page and health responses have been checked; successful user login and email delivery have not been verified.
+
+### Planned verification
+
+Rerun cutover and migrated-account checks, live routes and public MX lookup after writing these notes. No production changes are part of this verification.
+
+### Verification result
+
+- Follow-up verification completed on 2026-12-30 (America/Denver): domain mapping, health and migrated-account checks passed; two accounts and six events remain present.
+- Website routes and KrishnArjuna returned HTTP 200; the old Hostinger backend health route returned HTTP 410.
+- Public DNS still has no MX records. Email setup remains pending.
+- git diff --check passed in both project workspaces. No production settings or data were changed during verification.
+
+Feature details: FEATURE_NOTES.md, CF-001.
+
+## Unreleased - CF-002: Email configuration
+
+Status: Configuration inspected; activation blocked on 2026-12-30.
+
+- Inspect and complete the Cloudflare sender integration where current account permissions allow.
+- Confirm the intended incoming mailbox or forwarding destination before adding mail DNS.
+- Validate configuration and record remaining provider or permission requirements without sending unsolicited mail.
+
+Execution result: The available Cloudflare login lacks email-administration and DNS-edit access; corresponding API reads return HTTP 403. Sender onboarding could not be verified. Incoming mailbox/forwarding choice is pending. CLOUDFLARE.md now contains the remaining setup steps and exact sender-binding snippet. No mail DNS, live binding, plan, secrets or message delivery were changed. Feature details: FEATURE_NOTES.md, CF-002.
+
+## Unreleased - CF-003: Migration source commit
+
+Status: Committed locally on 2026-12-30; not pushed.
+
+- Review and commit the existing Cloudflare migration with its local image assets, SQL migrations, backend integration, tests and documentation.
+- Run type checking, lint, the Cloudflare integration suite and staged whitespace checks before committing.
+- Exclude credentials, exports, backups, local data and generated output. Track production deployment verification separately from a local commit.
+
+Execution result: Committed the Cloudflare backend cutover, initial SQL migration, localized image assets, integration tests and documentation. Type checking, lint (zero warnings/errors), production build and all 33 Cloudflare integration tests passed. Staged whitespace and content checks passed; private exports, credentials and source password hashes remain excluded. No push or production deployment was performed in this work; production Git deployment remains unverified. Feature details: FEATURE_NOTES.md, CF-003.

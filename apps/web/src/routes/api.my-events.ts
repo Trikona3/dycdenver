@@ -1,4 +1,4 @@
-import { ClientResponseError } from 'pocketbase';
+import { DatabaseError as ClientResponseError } from '@/lib/database.server';
 import { apiError, json, withApi } from '@/lib/api.server';
 import { pocketbaseAsUser } from '@/lib/pocketbase-public.server';
 import { pocketbaseAdmin } from '@/lib/pocketbase-client.server';
@@ -31,11 +31,6 @@ const myEvents = withApi(async ({ request, context }) => {
     totalPages = result.totalPages;
     page++;
   } while (page <= totalPages);
-  const db = submissionDbFrom(context);
-  if (db) {
-    await readySubmissionDb(db);
-    records.push(...await readMemberRegistrations(db, member));
-  }
   const classCache = new Map<string, Promise<ClassSeries | null>>();
   const getClass = (id: string) => {
     if (!classCache.has(id)) classCache.set(id, pocketbaseAdmin.getRecord<ClassSeries>('class_series', id).catch(error => {

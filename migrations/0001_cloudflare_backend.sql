@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS submissions (id TEXT PRIMARY KEY, collection TEXT NOT NULL, payload TEXT NOT NULL, created TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_submissions_collection_created ON submissions(collection, created);
+CREATE TABLE IF NOT EXISTS records (collection TEXT NOT NULL, id TEXT NOT NULL, payload TEXT NOT NULL, created TEXT NOT NULL, updated TEXT NOT NULL, PRIMARY KEY(collection, id));
+CREATE INDEX IF NOT EXISTS idx_records_collection_date ON records(collection, json_extract(payload, '$.date'));
+CREATE UNIQUE INDEX IF NOT EXISTS idx_class_occurrence ON records(json_extract(payload, '$.seriesId'), json_extract(payload, '$.occurrenceDate')) WHERE collection = 'events' AND coalesce(json_extract(payload, '$.seriesId'), '') != '';
+CREATE UNIQUE INDEX IF NOT EXISTS idx_class_source ON records(json_extract(payload, '$.sourceEventId')) WHERE collection = 'class_series' AND coalesce(json_extract(payload, '$.sourceEventId'), '') != '';
+CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT NOT NULL COLLATE NOCASE UNIQUE, name TEXT NOT NULL DEFAULT '', password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'member' CHECK(role IN ('member','admin')), verified INTEGER NOT NULL DEFAULT 0, session_version INTEGER NOT NULL DEFAULT 1, created TEXT NOT NULL, updated TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS account_tokens (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, purpose TEXT NOT NULL CHECK(purpose IN ('reset','verify')), expires_at INTEGER NOT NULL, created TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS auth_limits (key TEXT PRIMARY KEY, attempts INTEGER NOT NULL, expires_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS migration_state (key TEXT PRIMARY KEY, value TEXT NOT NULL);

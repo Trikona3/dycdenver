@@ -1,6 +1,6 @@
 import { ClientResponseError } from 'pocketbase';
 import { apiError, json, readJsonBody, withApi } from '@/lib/api.server';
-import { pocketbasePublic } from '@/lib/pocketbase-public.server';
+import { createUser, consumeIdentityLimit } from '@/lib/identity.server';
 import { clientIdentifier, createRateLimiter } from '@/lib/rate-limit.server';
 import { signupSchema } from '@/lib/signup-validation';
 import { verifyTurnstile } from '@/lib/turnstile.server';
@@ -17,14 +17,13 @@ const signup = withApi(async ({ request }) => {
   const parsed = signupSchema.safeParse(await readJsonBody(request));
   if (!parsed.success) return apiError(400, parsed.error.issues[0]?.message || 'Check your account details.');
   await verifyTurnstile(parsed.data.turnstileToken, request);
+  if (!await consumeIdentityLimit(`signup:${clientIdentifier(request)}`, 5, 3600)) return apiError(429, 'Too many account requests. Please try again later.');
 
   const { name, email, password, passwordConfirm } = parsed.data;
   try {
     // Use public collection rules. Role and verification status are never
     // taken from the caller; creating an account does not register an event.
-    await pocketbasePublic(request).createRecord('users', {
-      name, email, password, passwordConfirm, role: 'member',
-    });
+    await createUser({ name, email, password });
   } catch (error) {
     if (error instanceof ClientResponseError && error.status === 429) {
       return apiError(429, 'Too many account requests. Please try again later.');

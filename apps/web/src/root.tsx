@@ -11,7 +11,6 @@ import type { Route } from './+types/root';
 import stylesheet from '@/index.css?url';
 import compactHomeStylesheet from '@/compact-home.css?url';
 import { siteOrigin } from '@/lib/site-origin.server';
-import { HorizonsPreviewScripts } from './horizons-preview-scripts';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { CookieBannerProvider } from '@/components/cookie-banner';
@@ -68,7 +67,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
 				<script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='warm'||t==='midnight'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();` }} />
 				<Meta />
 				<Links />
-				<HorizonsPreviewScripts />
 			</head>
 			<body suppressHydrationWarning>
 				<div id="root">{children}</div>
@@ -84,12 +82,6 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-	const isClientErrorResponse = isRouteErrorResponse(error) && error.status < 500;
-
-	if (import.meta.env.DEV && !isClientErrorResponse) {
-		return null;
-	}
-
 	let message = 'Oops!';
 	let details = 'An unexpected error occurred.';
 

@@ -1,6 +1,6 @@
 import type { Route } from './+types/events.$id';
 import { seo } from '@/lib/seo';
-import { ClientResponseError } from 'pocketbase';
+import { DatabaseError as ClientResponseError } from '@/lib/database.server';
 import { pocketbasePublic } from '@/lib/pocketbase-public.server';
 import type { EventItem } from '@/lib/events';
 import { EventDetail } from '@/components/events/event-detail';

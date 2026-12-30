@@ -1,6 +1,7 @@
 import PocketBase, { type SendOptions } from 'pocketbase';
 
-const POCKETBASE_API_URL = '/hcgi/platform';
+// The SDK supplies browser auth storage only; these endpoints run in our Worker.
+const POCKETBASE_API_URL = '/api/identity';
 
 const pocketbaseClient = new PocketBase(POCKETBASE_API_URL);
 

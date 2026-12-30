@@ -9,13 +9,6 @@ import { safeWhatsappUrl } from '@/lib/recurring-classes';
 
 type RegistrationOption = { eventId: string; label: string };
 
-function randomPassword(): string {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*';
-  const arr = new Uint32Array(32);
-  crypto.getRandomValues(arr);
-  return Array.from(arr, (n) => chars[n % chars.length]).join('');
-}
-
 export function RegisterForm({
   eventId,
   eventOptions,
@@ -31,7 +24,6 @@ export function RegisterForm({
 }) {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
   const [error, setError] = useState('');
-  const [accountMsg, setAccountMsg] = useState('');
   const [confirmationMsg, setConfirmationMsg] = useState('');
   const [whatsappUrl, setWhatsappUrl] = useState('');
   const [registrationKind, setRegistrationKind] = useState<'session' | 'series'>(seriesId ? 'series' : 'session');
@@ -48,7 +40,6 @@ export function RegisterForm({
     const selectedEvents = seriesId ? registrationKind === 'series' ? [] : [String(fd.get('session') || '')].filter(Boolean) : eventOptions?.length
       ? fd.getAll('event').filter((value): value is string => typeof value === 'string')
       : [eventId || String(fd.get('event') || '')].filter(Boolean);
-    const consent = fd.get('consent') === 'on';
     const gitaPledge = fd.get('gitaPledge') === 'on';
     if (registrationKind !== 'series' && !selectedEvents.length) {
       setError('Select at least one recitation date to continue.');
@@ -56,7 +47,6 @@ export function RegisterForm({
     }
     setStatus('submitting');
     setError('');
-    setAccountMsg('');
     setConfirmationMsg('');
     setWhatsappUrl('');
     try {
@@ -64,7 +54,7 @@ export function RegisterForm({
       const response = await fetch('/api/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(pb.authStore.isValid ? { Authorization: `Bearer ${pb.authStore.token}` } : {}) },
-        body: JSON.stringify({ type: 'registration', name, email, phone, remarks, event: selectedEvents, registrationKind, ...(seriesId ? { seriesId } : {}), accountConsent: consent, gitaPledge, turnstileToken: token }),
+        body: JSON.stringify({ type: 'registration', name, email, phone, remarks, event: selectedEvents, registrationKind, ...(seriesId ? { seriesId } : {}), gitaPledge, turnstileToken: token }),
       });
       const result = await response.json().catch(() => null);
       setWhatsappUrl(safeWhatsappUrl(result?.whatsappUrl));
@@ -75,30 +65,6 @@ export function RegisterForm({
           throw new Error(typeof result?.error === 'string' ? result.error : 'Registration failed. Please try again.');
         }
       }
-      if (consent) {
-        let accountCreated = false;
-        try {
-          const pwd = randomPassword();
-          await pb.collection('users').create({ email, password: pwd, passwordConfirm: pwd, name });
-          accountCreated = true;
-        } catch {
-          // The address may already have an account. A reset request does not
-          // reveal whether it exists, and does not change an existing password.
-        }
-        try {
-          await pb.collection('users').requestPasswordReset(email);
-          setAccountMsg(
-            'If this email address has an account, look for a password-setup link in your inbox or spam folder.',
-          );
-        } catch {
-          setAccountMsg(
-            accountCreated
-              ? 'Your account was created, but the password-setup email could not be requested. Your event registration is saved. Please use Forgot your password on the sign-in page later.'
-              : 'Your event registration is saved, but account setup could not be completed. Please use Forgot your password on the sign-in page if you already have an account.',
-          );
-        }
-      }
-
       setStatus('success');
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Registration failed. Please try again.');
@@ -116,7 +82,7 @@ export function RegisterForm({
         <p>{confirmationMsg || "Thank you. We've recorded your registration and sent a confirmation email to your address."}</p>
         {user && <Link className="button button-light" to="/account">View my events</Link>}
         {whatsappUrl && <a className="button button-light" href={whatsappUrl} target="_blank" rel="noopener noreferrer">Join the WhatsApp group</a>}
-        {accountMsg ? <p style={{ marginTop: 4 }}>{accountMsg}</p> : null}
+        {!user && <p><Link to="/signup">Create an account</Link> to keep track of future classes and events.</p>}
       </div>
     );
   }
@@ -160,10 +126,7 @@ export function RegisterForm({
           <span>I pledge to be part of the Gita Movement.</span>
         </label>
       ) : null}
-      {!user && <label className="consent-label">
-        <input name="consent" type="checkbox" />
-        <span>Also create a website account for me. I'll set my own password by email.</span>
-      </label>}
+      {!user && <p className="account-hint">An account is optional. <Link to="/signup">Create one</Link> or <Link to="/login">sign in</Link> before registering to see this event in your dashboard.</p>}
       {error ? <p className="field-error">{error}</p> : null}
       <SpamCheck verification={turnstile} />
       <button type="submit" className="button button-light submit-button" disabled={status === 'submitting' || !turnstile.isVerified}>

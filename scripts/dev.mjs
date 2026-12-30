@@ -1,37 +1,20 @@
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { existsSync, writeFileSync, readFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { parseEnv } from 'node:util';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
-const backendDirectory = path.join(root, 'apps/pocketbase');
-const executable = process.platform === 'win32' ? 'pocketbase.exe' : 'pocketbase';
-const bundledBackend = path.join(backendDirectory, executable);
-const processes = [];
-let stopping = false;
-
-function stop(code = 0) {
-  if (stopping) return;
-  stopping = true;
-  process.exitCode = code;
-  for (const child of processes) child.kill();
+if (!existsSync('.dev.vars')) {
+  const webEnv = existsSync('apps/web/.env') ? parseEnv(readFileSync('apps/web/.env', 'utf8')) : {};
+  const values = { AUTH_SECRET: randomBytes(48).toString('base64url'), NODE_ENV: 'development', TURNSTILE_SECRET_KEY: webEnv.TURNSTILE_SECRET_KEY || process.env.TURNSTILE_SECRET_KEY || '' };
+  writeFileSync('.dev.vars', Object.entries(values).map(([key, value]) => `${key}=${JSON.stringify(value)}`).join('\n'), { mode: 0o600 });
 }
-
-function start(command, args, cwd, env = process.env) {
-  const child = spawn(command, args, { cwd, env, stdio: 'inherit', windowsHide: true });
-  processes.push(child);
-  child.on('error', error => {
-    console.error(`Unable to start ${path.basename(command)}: ${error.message}`);
-    stop(1);
+function run(command, args) {
+  return new Promise((resolve, reject) => {
+    const child = process.platform === 'win32' ? spawn('powershell.exe', ['-NoProfile', '-Command', `${command}.cmd ${args.join(' ')}`], { stdio: 'inherit', windowsHide: true }) : spawn(command, args, { stdio: 'inherit' });
+    process.once('SIGINT', () => child.kill()); process.once('SIGTERM', () => child.kill());
+    child.on('error', reject); child.on('exit', code => code === 0 ? resolve() : reject(new Error(`${command} exited with ${code}`)));
   });
-  child.on('exit', code => stop(code ?? 0));
 }
-
-start(existsSync(bundledBackend) ? bundledBackend : executable, [
-  'serve', '--http=127.0.0.1:8090', '--encryptionEnv=PB_ENCRYPTION_KEY', '--hooksWatch=false',
-], backendDirectory);
-start(process.execPath, ['--conditions=development', '--env-file-if-exists=.env', 'server.ts'],
-  path.join(root, 'apps/web'), { ...process.env, NODE_ENV: 'development' });
-
-process.on('SIGINT', () => stop());
-process.on('SIGTERM', () => stop());
+await run('npm', ['run', 'build:cloudflare']);
+await run('npm', ['run', 'db:migrate:local']);
+await run('npx', ['wrangler@4.176.0', 'dev', '--port', '3000']);

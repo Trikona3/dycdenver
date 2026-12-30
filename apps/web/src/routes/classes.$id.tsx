@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ClientResponseError } from 'pocketbase';
+import { DatabaseError as ClientResponseError } from '@/lib/database.server';
 import type { Route } from './+types/classes.$id';
 import { seo } from '@/lib/seo';
 import { pocketbasePublic } from '@/lib/pocketbase-public.server';

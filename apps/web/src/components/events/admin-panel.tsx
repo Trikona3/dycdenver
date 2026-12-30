@@ -155,7 +155,9 @@ function EventForm({
 
 export function AdminPanel() {
   const [sourceEvent, setSourceEvent] = useState<EventItem | null>(null);
-  const [tab, setTab] = useState<'events' | 'series' | 'registrations' | 'questions'>('events');
+  const [tab, setTab] = useState<'events' | 'series' | 'registrations' | 'questions' | 'users'>('events');
+  const [users, setUsers] = useState<{ id: string; email: string; name: string; role: string; verified: boolean; created: string }[]>([]);
+  const [userError, setUserError] = useState('');
   const [events, setEvents] = useState<EventItem[]>([]);
   const [regs, setRegs] = useState<Registration[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -179,6 +181,7 @@ export function AdminPanel() {
   }
 
   useEffect(() => {
+    if (tab === 'users') adminRequest({ operation: 'list_users' }).then(result => { setUsers(result.items); setUserError(''); }).catch(() => setUserError('Users could not load.'));
     loadEvents()
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -229,6 +232,7 @@ export function AdminPanel() {
       </div>
 
       <div className="admin-tabs">
+        <button type="button" className={tab === 'users' ? 'selected' : ''} onClick={() => setTab('users')}>Users</button>
         <button type="button" className={tab === 'series' ? 'selected' : ''} onClick={() => setTab('series')}>Recurring classes</button>
         <button type="button" className={tab === 'events' ? 'selected' : ''} onClick={() => setTab('events')}>
           Events
@@ -245,6 +249,7 @@ export function AdminPanel() {
         </button>
       </div>
       {tab === 'series' && <ClassManager request={adminRequest} sourceEvent={sourceEvent} onSourceComplete={() => { setSourceEvent(null); loadEvents(); }} />}
+      {tab === 'users' && <>{userError && <p role="alert" className="field-error">{userError}</p>}<div className="member-event-list">{users.map(user => <article className="member-event" key={user.id}><div><h2>{user.name || 'Community member'}</h2><p>{user.email}</p><small>{user.role === 'admin' ? 'Administrator' : 'Member'} · {user.verified ? 'Email verified' : 'Email not verified'} · Joined {formatEventDate(user.created)}</small></div></article>)}</div></>}
 
       {tab === 'events' &&
         (showForm ? (

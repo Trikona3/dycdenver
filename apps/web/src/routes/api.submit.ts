@@ -10,6 +10,7 @@ import { pocketbaseAsUser, pocketbasePublic } from '@/lib/pocketbase-public.serv
 import logger from '@/lib/logger.server';
 import type { EventItem } from '@/lib/events';
 import { denverDay, safeWhatsappUrl, type ClassSeries } from '@/lib/recurring-classes';
+import { sendEmail } from '@/lib/transactional-email.server';
 
 const schema = createSubmissionSchema(programmes.map(item => item.title));
 const allowSubmission = createRateLimiter({ maxRequests: 5, windowSeconds: 600 });
@@ -77,17 +78,10 @@ const submitAction = withApi(async ({ request, context }) => {
     : await pocketbaseAdmin.createRecord<{ id: string }>(collection, recordData);
   if (submission.type === 'registration') {
     try {
-      await pocketbaseAdmin.send('/api/registrations/send-confirmation', {
-        method: 'POST',
-        body: {
-          name: submission.name,
-          email: submission.email,
-          eventIds: submission.event,
-          gitaPledge: submission.gitaPledge,
-          seriesId: recordData.seriesId,
-          registrationKind: submission.registrationKind,
-        },
-      });
+      const titles = submission.registrationKind === 'series'
+        ? [(await pocketbaseAdmin.getRecord<ClassSeries>('class_series', String(recordData.seriesId))).title]
+        : (await Promise.all(submission.event.map(id => pocketbaseAdmin.getRecord<EventItem>('events', id)))).map(event => event.title);
+      await sendEmail(submission.email, 'Your Om Yoga Denver registration', `Namaste ${submission.name},\n\n${submission.registrationKind === 'series' ? 'You have joined' : 'You are registered for'}:\n${titles.join('\n')}\n\nAll classes and programmes are free.\n\nOm Yoga Denver`);
     } catch (error) {
       logger.error('Registration confirmation email failed', error instanceof Error ? error.stack : error);
       return json({

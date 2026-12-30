@@ -11,6 +11,7 @@ export default [
 	route('login', 'routes/login.tsx'),
 	route('signup', 'routes/signup.tsx'),
 	route('account', 'routes/account.tsx'),
+	route('account-action', 'routes/account-action.tsx'),
 	route('admin', 'routes/admin.tsx'),
 	route('sitemap.xml', 'routes/sitemap.xml.ts'),
 	route('robots.txt', 'routes/robots.txt.ts'),

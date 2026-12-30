@@ -46,6 +46,8 @@ export default function Account({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate();
   const revalidator = useRevalidator();
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
+  const [verificationMessage, setVerificationMessage] = useState('');
+  const [verificationBusy, setVerificationBusy] = useState(false);
   const now = new Date();
   const upcoming = events.filter(event => !isPast(event, now));
   const past = events.filter(event => isPast(event, now)).reverse();
@@ -113,7 +115,7 @@ export default function Account({ loaderData }: Route.ComponentProps) {
               <p>{tab === 'upcoming' ? 'Find an event and register while signed in. It will appear here.' : 'Your completed events will appear here.'}</p>
             </div>
           )}
-          {!user.verified && <p className="member-note">Register while signed in to keep track of your events here. Earlier registrations made while signed out appear after your email is verified.</p>}
+          {!user.verified && <div className="member-note"><p>Register while signed in to keep track of your events here. Earlier guest registrations appear after your email is verified.</p><button type="button" className="button button-dark" disabled={verificationBusy} onClick={async () => { setVerificationBusy(true); try { await pb.collection('users').requestVerification(user.email); setVerificationMessage('If this address has an account, a verification link has been sent.'); } catch { setVerificationMessage('Verification email is currently unavailable. Please contact info@dycdenver.org.'); } finally { setVerificationBusy(false); } }}>Verify email</button>{verificationMessage && <p role="status">{verificationMessage}</p>}</div>}
         </>
       )}
     </main>

@@ -1,10 +1,11 @@
-import PocketBase from 'pocketbase';
+import { authenticatedUser } from '@/lib/identity.server';
 import { apiError, json, readJsonBody, withApi } from '@/lib/api.server';
 import { pocketbaseAdmin } from '@/lib/pocketbase-client.server';
 import { readySubmissionDb, submissionDbFrom } from '@/lib/submission-store.server';
 import type { EventItem } from '@/lib/events';
 import { classAdminAction } from '@/lib/class-admin.server';
 import type { ClassSeries } from '@/lib/recurring-classes';
+import { cloudflare } from '@/lib/cloudflare-runtime.server';
 
 const allowedCollections = new Set(['registrations', 'event_questions', 'enquiries']);
 
@@ -12,20 +13,14 @@ const adminAction = withApi(async ({ request, context }) => {
   if (request.method !== 'POST') return apiError(405, 'Method not allowed');
   const token = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '').trim();
   if (!token) return apiError(401, 'Please sign in.');
-  const authClient = new PocketBase(process.env.POCKETBASE_URL || 'http://localhost:8090');
-  authClient.authStore.save(token, null);
-  try {
-    const auth = await authClient.collection('users').authRefresh();
-    if (auth.record.role !== 'admin') return apiError(403, 'Administrator access is required.');
-  } catch {
-    try {
-      const auth = await authClient.collection('_superusers').authRefresh();
-      if (auth.record.collectionName !== '_superusers') return apiError(403, 'Administrator access is required.');
-    } catch {
-      return apiError(401, 'Please sign in again.');
-    }
-  }
+  const user = await authenticatedUser(request, token);
+  if (!user) return apiError(401, 'Please sign in again.');
+  if (user.role !== 'admin') return apiError(403, 'Administrator access is required.');
   const input = await readJsonBody<Record<string, unknown>>(request);
+  if (input.operation === 'list_users') {
+    const rows = await cloudflare().SUBMISSIONS.prepare('SELECT id,email,name,role,verified,created FROM users ORDER BY created DESC').bind().all<{ id: string; email: string; name: string; role: string; verified: number; created: string }>();
+    return json({ items: rows.results.map(item => ({ ...item, verified: Boolean(item.verified) })) });
+  }
   const classResult = await classAdminAction(input);
   if (classResult) return classResult;
   const db = submissionDbFrom(context);
@@ -41,8 +36,7 @@ const adminAction = withApi(async ({ request, context }) => {
       totalPages = result.totalPages;
       page += 1;
     } while (page <= totalPages);
-    const stored = db ? await db.prepare('SELECT payload FROM submissions WHERE collection = ? ORDER BY created DESC').bind(input.collection).all<{ payload: string }>() : { results: [] };
-    const records = stored.results.map(row => JSON.parse(row.payload) as Record<string, unknown>);
+    const records = legacy;
     if (records.some(record => record.event)) {
       const ids = [...new Set(records.flatMap(record => Array.isArray(record.event) ? record.event : typeof record.event === 'string' ? [record.event] : []).filter((id): id is string => typeof id === 'string' && /^[a-z0-9]{15}$/.test(id)))];
       const details = await Promise.all(ids.map(id => pocketbaseAdmin.getRecord<EventItem>('events', id).catch(() => null)));
@@ -56,7 +50,7 @@ const adminAction = withApi(async ({ request, context }) => {
           : { event: events.get(eventIds[0]) };
       }
     }
-    const combined = [...records, ...legacy];
+    const combined = records;
     if (input.collection === 'registrations') {
       const ids = [...new Set(combined.filter(record => record.registrationKind === 'series').map(record => record.seriesId).filter((id): id is string => typeof id === 'string' && /^[a-z0-9]{15}$/.test(id)))];
       const details = await Promise.all(ids.map(id => pocketbaseAdmin.getRecord<ClassSeries>('class_series', id).catch(() => null)));

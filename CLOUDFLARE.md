@@ -1,43 +1,106 @@
 # Cloudflare deployment
 
-The website runs on the `om-yoga-denver` Cloudflare Worker. Cloudflare Workers
-Builds deploys `Trikona3/dycdenver`, branch `main`.
+The website, accounts, events and private submissions run on Cloudflare Workers
+and D1. There is no Hostinger backend, mailer, image service or runtime proxy.
+The old /hcgi/platform endpoint returns 410. Historical apps/pocketbase source
+files are retained for reference and are not run or deployed.
 
-- Build: `VITE_TURNSTILE_SITE_KEY=<public-site-key> npm run build:cloudflare`
-- Deploy: `npx wrangler@4.176.0 deploy`
-- Repository root: `/`
-- Staging address: `https://om-yoga-denver.trikonamc.workers.dev`
-- Production routes: `dycdenver.org/*` and `www.dycdenver.org/*`
+- Worker: om-yoga-denver
+- Custom domains: dycdenver.org and www.dycdenver.org
+- Staging: https://om-yoga-denver.trikonamc.workers.dev
+- D1: om-yoga-denver-submissions, bound as SUBMISSIONS
+- Repository: Trikona3/dycdenver, production branch main
+- Daily schedule: 15 9 * * *, extending the next three months of classes
 
-The existing proxied DNS origin records are retained deliberately. Worker routes
-serve the website from Cloudflare while same-zone subrequests reach the existing
-PocketBase backend at `/hcgi/platform`. Do not replace these records with a
-Workers custom domain or cancel Hostinger until the remaining backend is migrated.
+Worker custom domains manage both website hostnames. Do not restore the old
+Hostinger A/AAAA records or www CNAME. The krishnarjuna subdomain is unchanged.
 
-Existing events, user accounts, uploaded files and historical submissions remain
-in PocketBase. New form submissions, including phone numbers, remarks and consent
-details, are saved in the private `om-yoga-denver-submissions` D1 database. The admin
-page combines new and historical registrations/questions. Only verified admin
-sessions can read submissions or answer questions. Public writes to the legacy
-submission endpoints are blocked at the Worker.
+## Database and migrations
 
-Runtime secrets are set in Cloudflare, never in Git:
-`PB_SUPERUSER_EMAIL`, `PB_SUPERUSER_PASSWORD`, `TURNSTILE_SECRET_KEY`.
-The Turnstile site key used by the build is public. Its widget must allow
-`dycdenver.org` and `www.dycdenver.org`.
+Existing users and their password hashes were migrated to D1 with the events.
+Images are local static assets in apps/web/public/images. Private migration
+backups are in ignored .cache/cloudflare-cutover; never commit them. The original
+source database remains a backup and is no longer a live dependency.
 
-For local Node development, continue using the existing `npm run dev` setup.
-To build or deploy the Worker locally:
+Add numbered SQL migrations under migrations/. Wrangler's build hook runs
+scripts/cloudflare-migrations.mjs before production deployment on Workers Builds.
+It applies pending D1 migrations on main; failures stop deployment. Local and
+preview builds skip production migrations. Cloudflare supplies the branch
+variables described in its [Workers Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/).
 
-```sh
-npm run build:cloudflare
-npx wrangler@4.176.0 dev --port 8787
-npm run deploy:cloudflare
+Workers Builds uses repository root /, build command npm run build:cloudflare,
+and deploy command npx wrangler@4.176.0 deploy. Set VITE_TURNSTILE_SITE_KEY as a
+public build variable. The build API token needs D1 Edit as well as Worker deploy
+permissions. The hook is wired in this repository; its next Git-triggered run
+still needs verification with that build token. No admin database-update page
+or public migration button is required.
+
+Manual deployment: npm run deploy:cloudflare. This builds, applies pending remote
+migrations, then deploys. To migrate only, use npm run db:migrate:remote. Back up
+D1 before destructive schema/data changes. Migrations do not copy local test
+records to production.
+
+## Secrets and email
+
+Runtime secrets live in Cloudflare: AUTH_SECRET and TURNSTILE_SECRET_KEY. Keep
+the existing AUTH_SECRET; rotating it signs everyone out. The unused PocketBase
+superuser secrets have been removed from the Worker.
+
+Transactional email needs a Cloudflare Email Sending EMAIL binding and authorized
+sender matching MAIL_FROM. This binding is not configured yet. Password-reset
+and verification requests return an explicit unavailable response until it is
+connected. Signup uses a chosen password and existing passwords remain valid.
+Registrations are saved even when their confirmation email is unavailable.
+No reset or test emails were sent during migration. Inbound mailbox hosting/MX
+is a separate setup.
+
+### Remaining email activation (CF-002)
+
+The current Wrangler login cannot administer email or edit DNS: email and DNS
+API reads returned HTTP 403 on 2026-12-30. No additional mail-provider credentials
+are configured. Keep the current AUTH_SECRET and Turnstile secret unchanged.
+
+To activate sending, an authorized account owner must onboard dycdenver.org in
+Cloudflare Dashboard > Compute > Email Service > Email Sending, and verify the
+generated bounce, SPF, DKIM and DMARC configuration. This is separate from the
+root domain's incoming MX records. See the official
+[sending setup](https://developers.cloudflare.com/email-service/get-started/send-emails/).
+Check the account plan: Workers Free permits only verified destination addresses;
+arbitrary member recipients require the appropriate paid plan. Do not change
+the billing plan without the user's authorization.
+
+After confirming the sender domain is active, add this top-level configuration
+to wrangler.jsonc and redeploy the reviewed Worker:
+
+```json
+"send_email": [
+  {
+    "name": "EMAIL",
+    "allowed_sender_addresses": ["info@dycdenver.org"]
+  }
+]
 ```
 
-The local Cloudflare emulator uses a separate local D1 database. The standard
-Node development server continues to use the local PocketBase instance.
+MAIL_FROM is already info@dycdenver.org. The sender allowlist follows Cloudflare's
+[send binding configuration](https://developers.cloudflare.com/email-service/configuration/send-bindings/).
+The binding has deliberately not been enabled before sender onboarding can be
+verified. Validate delivery to a recipient selected by the user; do not trigger
+password resets or verification messages for existing members as a setup test.
 
-Checks: `npm run typecheck`, `npm run lint`, `npm run test:security`,
-`npm run test:privacy`, and
-`node --test tests/cloudflare-rate-limit.test.mjs tests/cloudflare-submissions.test.mjs`.
+Incoming mail is still unconfigured: public DNS has no MX records. Confirm
+whether to restore an existing Hostinger mailbox or use Cloudflare forwarding
+to a user-specified, verified destination before adding MX/routing records.
+Do not guess a recipient, restore obsolete website records, or use a catch-all
+without a specific request. Website custom domains and KrishnArjuna stay intact.
+
+## Local development and checks
+
+Use Node.js 24+ and install dependencies with bun install. Run npm run dev; it
+builds the Worker, applies migrations to a separate local D1 database and starts
+Wrangler at http://localhost:3000. It creates an ignored .dev.vars with a local
+signing secret. Configure local Turnstile keys in apps/web/.env. PocketBase and
+Hostinger credentials are not needed.
+
+Run npm run typecheck, npm run lint and npm run test:cloudflare. The current
+integration suite uses isolated SQLite and mock mail; it does not change live
+records or send email. On Windows PowerShell use npm.cmd if npm.ps1 is blocked.

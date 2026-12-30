@@ -1,4 +1,4 @@
-import { ClientResponseError } from 'pocketbase';
+import { DatabaseError as ClientResponseError } from './database.server';
 import { pocketbaseAdmin } from './pocketbase-client.server';
 import { planSessions, type ClassSeries } from './recurring-classes';
 import type { EventItem } from './events';

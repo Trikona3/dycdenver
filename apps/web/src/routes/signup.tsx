@@ -84,10 +84,10 @@ export default function Signup() {
             <label>Email<input name="email" type="email" autoComplete="username" maxLength={254} required disabled={busy} /></label>
             <label>
               Password
-              <input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={128} aria-describedby="password-hint" required disabled={busy} />
+              <input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={72} aria-describedby="password-hint" required disabled={busy} />
               <span className="account-hint" id="password-hint">Use at least 12 characters. A password manager can help.</span>
             </label>
-            <label>Confirm password<input name="passwordConfirm" type="password" autoComplete="new-password" minLength={12} maxLength={128} required disabled={busy} /></label>
+            <label>Confirm password<input name="passwordConfirm" type="password" autoComplete="new-password" minLength={12} maxLength={72} required disabled={busy} /></label>
             <p className="account-hint">We use your details to manage your account. Read our <Link to="/privacy">privacy notice</Link>.</p>
             {error && <p className="field-error" role="alert">{error}</p>}
             <SpamCheck verification={verification} />

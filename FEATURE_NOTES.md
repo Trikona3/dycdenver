@@ -1,0 +1,84 @@
+# Feature notes
+
+## CF-001: Hostinger to Cloudflare domain and database cutover
+
+Date: 2026-12-30 (America/Denver)
+
+Status: Live migration and follow-up verification passed. Migration source is committed locally with CF-003; email activation and Git-triggered deployment verification remain pending.
+
+### Scope and observed behavior
+
+- Website hostnames: dycdenver.org and www.dycdenver.org, attached to the om-yoga-denver Cloudflare Worker.
+- Database: om-yoga-denver-submissions on Cloudflare D1, bound as SUBMISSIONS.
+- The source backup contains two users, six events and zero registrations. Live D1 has two users and six events; account IDs, email addresses, roles, verification flags and password hashes match the backup. No private values are included here.
+- Migration 0001_cloudflare_backend.sql is recorded as applied in remote D1.
+- Both website health endpoints return HTTP 200 and identify Cloudflare Workers. Home, events, calendar, login and signup routes also return HTTP 200.
+- The old /hcgi/platform/api/health route returns HTTP 410.
+- krishnarjuna.dycdenver.org remains attached to its separate Worker and returns HTTP 200.
+- Required Worker secrets are present; old PocketBase credentials have been removed from the Worker. Private source backups remain outside published assets.
+
+### Planned follow-up verification
+
+After recording these notes, rerun the existing cutover and account-migration verification scripts and recheck live website routes and MX records. This is an inspection only; do not alter DNS, production data, secrets or deployments.
+
+### Remaining work
+
+- Configure transactional email: the deployed Worker has no EMAIL binding. Password-reset and verification emails are unavailable until the sender is configured.
+- Configure incoming domain email: the public MX lookup returned no records. Choose the intended mailbox provider before changing mail DNS.
+- Local migration review and commit are completed in CF-003. The earlier production deployment was made through Wrangler.
+- Verify the next Git-triggered production deployment and its D1 migration permissions. The available session cannot inspect Workers Builds or DNS records through the Cloudflare API because those reads return authorization errors.
+- Existing checks compare migrated password hashes; they do not establish a successful end-to-end login with a user's password or successful email delivery.
+
+### Execution result
+
+- Follow-up verification completed on 2026-12-30 (America/Denver).
+- Existing cutover script passed for both website custom domains, health endpoints, the separate KrishnArjuna Worker mapping and required Worker secrets.
+- Existing migrated-account check passed for all two accounts, including IDs, email addresses, roles, verification flags and password hashes. D1 still contains six events.
+- Home, events, calendar, login, signup and KrishnArjuna returned HTTP 200. The old Hostinger backend health path returned HTTP 410.
+- Public MX lookup succeeded and returned no MX records; email configuration remains pending.
+- git diff --check passed in both project workspaces. This inspection made no DNS, production database, secret or deployment changes.
+
+Related release entry: RELEASE_NOTES.md, CF-001.
+
+## CF-002: Finish email configuration
+
+Date: 2026-12-30 (America/Denver)
+
+Status: Configuration inspected; activation blocked by account permissions and the incoming-mail decision.
+
+- Inspect existing mail settings and available Cloudflare permissions without exposing credentials.
+- Configure the existing Cloudflare Email Sending integration for the established sender info@dycdenver.org if the account and domain are authorized. Do not rotate AUTH_SECRET or change account credentials.
+- Identify the intended incoming mailbox provider or forwarding destination before adding mail DNS. Preserve the website and KrishnArjuna domain mappings.
+- Validate available mail configuration without sending account resets or other unsolicited messages. Document any external permissions or provider decisions that block completion.
+
+Execution result:
+
+- Confirmed the existing Worker integration uses MAIL_FROM=info@dycdenver.org and an optional EMAIL binding. No alternate mail-provider credentials are configured in the current environment.
+- Current Wrangler OAuth scopes cover Workers, routes and D1, but not email administration or DNS edits. The sending-subdomains, Email Routing settings, destination-address and DNS-record reads all returned HTTP 403 authentication errors.
+- Sender-domain onboarding and authorization cannot be verified or completed with this login. The runtime binding was left absent, retaining the existing explicit unavailable response for account mail instead of claiming mail is operational.
+- Incoming MX records remain absent. Asked the user whether to retain a Hostinger mailbox or forward to a specified inbox; that decision is pending.
+- Added the exact remaining onboarding and sender-binding configuration to CLOUDFLARE.md. No email was sent, paid plan changed, mail DNS changed or secret rotated.
+
+Related release entry: RELEASE_NOTES.md, CF-002.
+
+## CF-003: Commit the Cloudflare migration
+
+Date: 2026-12-30 (America/Denver)
+
+Status: Implemented and validated; included in this local source commit. Not pushed.
+
+- Review the existing migration changes and tracked-file scope. Keep raw exports, private backups, credentials, local data and build artifacts out of Git.
+- Run type checking, lint, the Cloudflare integration suite and a staged whitespace check; fix failures related to this migration.
+- Update the feature and release notes with actual verification results, then commit the reviewed migration and documentation.
+- A local commit does not establish a Git-triggered production deployment. Report its status separately.
+
+Execution result:
+
+- Reviewed the Cloudflare D1 storage, account integration, initial SQL migration, local development launcher, localized static images and deployment configuration.
+- npm run typecheck passed; npm run lint passed with zero warnings or errors.
+- npm run test:cloudflare passed, including the production build and all 33 tests. Account reset/verification and registration mail were exercised with an isolated database and mock delivery; no live accounts or mailboxes were modified.
+- Localized images comprise 37 PNG assets used by the existing site. Private migration backups and local environment files remain ignored.
+- Staged path, content and PNG-signature checks passed. Known environment secrets, Cloudflare tokens and source password hashes were excluded from staged content; staged whitespace checks passed.
+- Committed the migration, the initial SQL schema, all localized assets, tests and project notes locally. No push or Git-triggered production deployment has been performed in this work.
+
+Related release entry: RELEASE_NOTES.md, CF-003.
