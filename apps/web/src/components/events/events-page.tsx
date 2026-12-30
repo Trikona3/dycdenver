@@ -2,13 +2,15 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { Calendar, Clock, MapPin, ArrowRight } from 'lucide-react';
 import type { EventItem } from '@/lib/events';
-import { formatEventDate, formatEventTime, isPast } from '@/lib/events';
+import { formatEventDate, formatEventTime, isJanuaryGitaParayanamEvent, isPast } from '@/lib/events';
 
 function EventCard({ event, archived }: { event: EventItem; archived: boolean }) {
+  const imageUrl = event.imageUrl || (isJanuaryGitaParayanamEvent(event) ? '/gita-parayanam-krishna-arjuna.svg' : '');
+
   return (
     <Link to={`/events/${event.id}`} className={`event-card${archived ? ' archive-card' : ''}`}>
       <div className="event-card-image">
-        {event.imageUrl ? <img src={event.imageUrl} alt={event.title} loading="lazy" /> : null}
+        {imageUrl ? <img src={imageUrl} alt={event.title} loading="lazy" /> : null}
         <span className="event-type-badge">{event.type}</span>
       </div>
       <div className="event-card-body">

@@ -4,6 +4,8 @@ import { useTurnstile } from '@/hooks/use-turnstile';
 import { SpamCheck } from '@/components/spam-check';
 import pb from '@/lib/pocketbase-client';
 
+type RegistrationOption = { eventId: string; label: string };
+
 function randomPassword(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*';
   const arr = new Uint32Array(32);
@@ -11,7 +13,13 @@ function randomPassword(): string {
   return Array.from(arr, (n) => chars[n % chars.length]).join('');
 }
 
-export function RegisterForm({ eventId }: { eventId: string }) {
+export function RegisterForm({
+  eventId,
+  eventOptions,
+}: {
+  eventId?: string;
+  eventOptions?: RegistrationOption[];
+}) {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
   const [error, setError] = useState('');
   const [accountMsg, setAccountMsg] = useState('');
@@ -24,7 +32,12 @@ export function RegisterForm({ eventId }: { eventId: string }) {
     const email = String(fd.get('email') || '');
     const phone = String(fd.get('phone') || '');
     const remarks = String(fd.get('remarks') || '');
+    const selectedEvent = String(fd.get('event') || eventId || '');
     const consent = fd.get('consent') === 'on';
+    if (!selectedEvent) {
+      setError('Choose a recitation date to continue.');
+      return;
+    }
     setStatus('submitting');
     setError('');
     setAccountMsg('');
@@ -33,7 +46,7 @@ export function RegisterForm({ eventId }: { eventId: string }) {
       const response = await fetch('/api/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'registration', name, email, phone, remarks, event: eventId, accountConsent: consent, turnstileToken: token }),
+        body: JSON.stringify({ type: 'registration', name, email, phone, remarks, event: selectedEvent, accountConsent: consent, turnstileToken: token }),
       });
       if (!response.ok) {
         const result = await response.json().catch(() => null);
@@ -78,6 +91,22 @@ export function RegisterForm({ eventId }: { eventId: string }) {
   }
 
   return (
+    <form className="contact-form" onSubmit={onSubmit}>
+      {eventOptions?.length ? (
+        <label>
+          Recitation date
+          <select name="event" defaultValue={eventId || eventOptions[0].eventId} required>
+            {eventOptions.map(option => (
+              <option key={option.eventId} value={option.eventId}>{option.label}</option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+      {eventOptions?.length ? (
+        <p className="gita-registration-note">
+          Registration is only for those reciting with the team. All devotees are welcome to chant with us without registering.
+        </p>
+      ) : null}
     <form id="register" className="contact-form" onSubmit={onSubmit}>
       <label>
         Name<input name="name" type="text" autoComplete="name" maxLength={150} required />

@@ -42,3 +42,20 @@ export function isPast(event: { date: string; endDate?: string }, now = new Date
   const end = event.endDate || event.date;
   return new Date(end) < now;
 }
+
+export function isJanuaryGitaParayanamEvent(event: EventItem): boolean {
+  const sessionDates = new Set(['January 1, 2027', 'January 14, 2027']);
+  return event.title.startsWith('Srimad Bhagavad Gita Parayanam') &&
+    sessionDates.has(formatEventDate(event.date));
+}
+
+export function getJanuaryGitaParayanamEvents(events: EventItem[]): EventItem[] {
+  return events
+    .filter(isJanuaryGitaParayanamEvent)
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+}
+
+export function formatGitaRegistrationOption(event: EventItem): string {
+  const chapters = event.title.match(/Chapters ([\d-]+)/)?.[1];
+  return `${formatEventDate(event.date)}${chapters ? ` · Chapters ${chapters}` : ''}`;
+}

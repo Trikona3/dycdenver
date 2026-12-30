@@ -8,28 +8,22 @@ import { About } from '@/components/home/about';
 import { Community } from '@/components/home/community';
 import { Faq } from '@/components/home/faq';
 import { Contact } from '@/components/home/contact';
-import { Volunteer } from '@/components/home/volunteer';
-import { Upcoming } from '@/components/home/upcoming';
-import { isPast, type EventItem } from '@/lib/events';
-import { listPublicEvents } from '@/lib/events.server';
-import { EventCalendar } from '@/components/events/event-calendar';
-import { EventsPage } from '@/components/events/events-page';
+import { GitaParayanamPopup } from '@/components/events/gita-parayanam-popup';
+import { pocketbasePublic } from '@/lib/pocketbase-public.server';
+import { getJanuaryGitaParayanamEvents, type EventItem } from '@/lib/events';
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const requestedProgramme = new URL(request.url).searchParams.get('programme');
-  const initialProgramme = requestedProgramme === 'Volunteer opportunities'
-    ? requestedProgramme
-    : programmes.find(item => item.title === requestedProgramme)?.title ?? 'Not sure yet';
   try {
-    const now = new Date();
-    const events = await listPublicEvents(request);
-    const upcoming = events
-      .filter(event => event.type === 'class' && !isPast(event, now))
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-      .slice(0, 3);
-    return { upcoming, events, today: now.toISOString(), scheduleUnavailable: false, initialProgramme };
-  } catch {
-    return { upcoming: [] as EventItem[], events: [] as EventItem[], today: new Date().toISOString(), scheduleUnavailable: true, initialProgramme };
+    const pb = pocketbasePublic(request);
+    const result = await pb.listRecords<EventItem>('events', {
+      perPage: 500,
+      sort: 'date',
+      filter: pb.filter('title ~ {:title}', { title: 'Srimad Bhagavad Gita Parayanam' }),
+    });
+    return { gitaEvents: getJanuaryGitaParayanamEvents(result.items) };
+  } catch (error) {
+    console.error('Unable to load January Gita Parayanam dates for the homepage popup.', error);
+    return { gitaEvents: [] };
   }
 }
 
@@ -47,9 +41,10 @@ export function meta({ matches, location }: Route.MetaArgs) {
 }
 
 export default function HomePage({ loaderData }: Route.ComponentProps) {
-  const [programme, setProgramme] = useState(loaderData.initialProgramme);
+  const [programme, setProgramme] = useState('Not sure yet');
   return (
     <main className="home-page">
+      <GitaParayanamPopup events={loaderData.gitaEvents} />
       <Hero />
       <div className="home-section"><Upcoming events={loaderData.upcoming} unavailable={loaderData.scheduleUnavailable} /></div>
       <div className="home-section"><EventCalendar events={loaderData.events} today={loaderData.today} embedded /></div>
