@@ -140,10 +140,10 @@ export const withApi = (handler: ApiHandler): ((args: ApiArgs) => Promise<Respon
  * they arrive and aborting mid-stream is what actually caps memory, so both
  * readers below go through here.
  */
-const readBodyWithinLimit = async (request: Request): Promise<Buffer> => {
+export const readBodyWithinLimit = async (request: Request, limit = BODY_LIMIT_BYTES): Promise<Buffer> => {
 	const declaredLength = Number(request.headers.get('content-length'));
 
-	if (Number.isFinite(declaredLength) && declaredLength > BODY_LIMIT_BYTES) {
+	if (Number.isFinite(declaredLength) && declaredLength > limit) {
 		throw apiError(413, 'Request body too large');
 	}
 
@@ -169,7 +169,7 @@ const readBodyWithinLimit = async (request: Request): Promise<Buffer> => {
 
 			receivedBytes += value.byteLength;
 
-			if (receivedBytes > BODY_LIMIT_BYTES) {
+			if (receivedBytes > limit) {
 				await reader.cancel();
 
 				throw apiError(413, 'Request body too large');

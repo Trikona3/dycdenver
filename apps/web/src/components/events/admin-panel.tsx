@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Trash2, Pencil, Plus, Check } from 'lucide-react';
-import { adminRequest } from '@/lib/admin-request';
+import { adminRequest, uploadFormImage } from '@/lib/admin-request';
+import { ImagePicker } from '@/components/events/image-picker';
 import type { EventItem, EventType } from '@/lib/events';
 import { formatEventDate } from '@/lib/events';
 import { ClassManager } from '@/components/events/class-manager';
@@ -73,6 +74,7 @@ function EventForm({
       whatsappUrl: String(fd.get('whatsappUrl') || ''),
     };
     try {
+      payload.imageUrl = await uploadFormImage(fd, payload.type === 'class' ? 'classes' : 'events');
       await adminRequest({ operation: 'save_event', id: event?.id, data: payload });
       onSaved();
     } catch (err: unknown) {
@@ -124,16 +126,14 @@ function EventForm({
             Location URL<input name="locationUrl" type="url" defaultValue={event?.locationUrl || ''} />
           </label>
         </div>
-        <label>
-          Image URL<input name="imageUrl" type="url" defaultValue={event?.imageUrl || ''} />
-        </label>
+        <ImagePicker initialUrl={event?.imageUrl} disabled={busy} />
         <label>WhatsApp group invite (optional)<input name="whatsappUrl" type="url" defaultValue={event?.whatsappUrl || ''} placeholder="https://chat.whatsapp.com/…" /></label>
         {error ? <p className="field-error">{error}</p> : null}
         <div style={{ display: 'flex', gap: 10 }}>
           <button type="submit" className="button button-light" disabled={busy} style={{ minHeight: 44 }}>
             {busy ? 'Saving…' : 'Save event'}
           </button>
-          <button type="button" className="button button-dark" onClick={onCancel} style={{ minHeight: 44 }}>
+          <button type="button" className="button button-dark" disabled={busy} onClick={onCancel} style={{ minHeight: 44 }}>
             Cancel
           </button>
         </div>

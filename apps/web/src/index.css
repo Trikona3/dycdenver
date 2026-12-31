@@ -522,8 +522,8 @@ details[open] .expand-icon svg, .faq details[open] summary svg { transform: rota
 .events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
 .event-card { background: var(--panel); border: 1px solid rgb(255 255 255 / .7); box-shadow: 0 4px 16px rgb(120 128 145 / .22); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
 .event-card:hover, .event-card:focus-visible { transform: translateY(-3px); border-color: #fff; box-shadow: 0 6px 20px rgb(120 128 145 / .3); }
-.event-card-image { height: 213px; background: linear-gradient(135deg, var(--clay) 0%, var(--gold) 100%); position: relative; }
-.event-card-image img { width: 100%; height: 100%; object-fit: cover; }
+.event-card-image { width: 100%; height: auto; min-height: 0; aspect-ratio: 3 / 2; flex: 0 0 auto; align-self: flex-start; overflow: hidden; background: linear-gradient(135deg, var(--clay) 0%, var(--gold) 100%); position: relative; }
+.event-card-image img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-height: none; object-fit: contain; }
 .event-type-badge { position: absolute; top: 12px; left: 12px; background: rgb(var(--chalk-rgb) / .88); color: var(--charcoal); padding: 5px 11px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; border-radius: 3px; font-weight: 600; }
 .event-card-body { padding: 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
 .event-card-body h3 { font-size: 22px; font-weight: 500; letter-spacing: -.02em; color: var(--chalk); }
@@ -534,8 +534,8 @@ details[open] .expand-icon svg, .faq details[open] summary svg { transform: rota
 .event-card-actions .button { flex: 1; min-height: 44px; padding: 11px 16px; font-size: 13px; gap: 10px; justify-content: center; }
 .archive-card { opacity: .68; }
 .event-detail { padding-top: 40px; padding-bottom: 64px; }
-.event-detail-image { margin-bottom: 28px; overflow: hidden; border-radius: 4px; background: var(--panel); }
-.event-detail-image img { display: block; width: 100%; max-height: 480px; object-fit: cover; }
+.event-detail-image { position: relative; aspect-ratio: 3 / 2; margin-bottom: 28px; overflow: hidden; border-radius: 4px; background: var(--panel); }
+.event-detail-image img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-height: none; object-fit: contain; }
 .back-link { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--subtle); margin-bottom: 20px; }
 .back-link:hover { color: var(--clay); }
 .event-detail-head { margin-bottom: 28px; }
@@ -546,7 +546,7 @@ details[open] .expand-icon svg, .faq details[open] summary svg { transform: rota
 .event-detail-meta a:hover { color: var(--clay-deep); }
 .event-detail-body { display: grid; grid-template-columns: 1fr 380px; gap: 48px; align-items: start; }
 .event-detail-content p { font-size: 17px; line-height: 1.75; color: var(--subtle); margin-bottom: 16px; }
-.event-detail-image { width: 100%; max-height: 440px; object-fit: cover; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 24px; }
+.event-detail-image { width: 100%; max-height: none; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 24px; }
 .event-side { display: flex; flex-direction: column; gap: 28px; }
 .event-side > div { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 24px; }
 .gita-registration-note { color: var(--subtle); font-size: 13px; line-height: 1.6; margin: 0; }
@@ -558,8 +558,8 @@ details[open] .expand-icon svg, .faq details[open] summary svg { transform: rota
 .gita-dialog { display: block; width: min(1000px, calc(100vw - 48px)); max-width: 1000px; max-height: calc(100dvh - 48px); overflow: hidden; padding: 0; border-radius: 16px; background: var(--charcoal); color: var(--chalk); border-color: var(--line); }
 .gita-dialog-layout { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); max-height: calc(100dvh - 48px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .gita-dialog-intro { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; min-width: 0; padding: 32px; background: var(--panel); }
-.gita-dialog-art { width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--charcoal); }
-.gita-dialog-art img { display: block; width: 100%; height: auto; max-height: 280px; object-fit: contain; }
+.gita-dialog-art { position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--charcoal); }
+.gita-dialog-art img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-height: none; object-fit: contain; }
 .gita-dialog-eyebrow { color: var(--clay); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .gita-dialog-intro h2 { margin: -6px 0 0; font-size: clamp(30px, 2.8vw, 38px); font-weight: 500; line-height: 1.08; letter-spacing: -.025em; }
 .gita-dialog-description { color: var(--subtle); font-size: 14px; line-height: 1.65; }
@@ -612,7 +612,6 @@ details[open] .expand-icon svg, .faq details[open] summary svg { transform: rota
   .gita-dialog-layout { grid-template-columns: 1fr; max-height: calc(100dvh - 24px); }
   .gita-dialog-intro { grid-row: 1; grid-column: 1; padding: 20px; gap: 16px; }
   .gita-dialog-art { width: calc(100% - 32px); }
-  .gita-dialog-art img { max-height: 210px; }
   .gita-dialog-copy { grid-column: 1; grid-row: 2; padding: 24px 20px; }
   .admin-table { display: block; overflow-x: auto; }
 }

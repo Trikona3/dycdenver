@@ -1,5 +1,107 @@
 # Feature notes
 
+## MOBILE-002: Reduced mobile Home and clear registration
+
+Date: 2026-12-31 (America/Denver)
+
+Status: Planned; implementation, validation and deployment pending.
+
+Authorized plan: Implement the user's approved mobile brief: natural unscaled sections; logo/menu-only header with secondary controls in the menu; headline, one concise introduction sentence, free note and one event CTA; a text-first list of the next three distinct events/classes with date/time, venue and registration links, no large mobile artwork or repeated introductory preview; programme names with expandable details, omitting mobile thumbnails/numbers/descriptions before expansion; essential registration fields first with phone/message/update choices tucked away and verification followed by one full-width action; supporting introduction, volunteer and FAQ information lower on the page or expandable. Compact the first-visit cookie presentation while preserving all choices. Preserve desktop viewport behavior, 3:2 artwork, four-card carousel, text/layout and existing public/backend features except narrowly necessary shared registration improvements. Preserve white full-perimeter event/class outlines, subtle neutral shadows and type differentiation; add no decorative lines or accent borders.
+
+Implementation constraints: Keep registration consent, verification, validation, honeypot and API behavior intact. Never hide a required phone field behind a closed mobile disclosure: optional update choices on mobile must be explicitly selected, and field errors must reveal their controls. Maintain full event/programme lists and all period/archive controls through existing standalone pages and expandable mobile controls. Verify real-content first visit, menu, event links, programme/FAQ disclosures, form validation/submission with isolated fixtures, verification layout, readability and natural section heights at 320/390/430 px in both themes. Check desktop behavior and resize transitions, run build/type/lint and appropriate existing tests, publish an isolated release with --keep-vars, then verify live UI and existing routes/image storage. Exclude unrelated pending Home/widget edits and record actual results separately.
+
+Related release entry: RELEASE_NOTES.md, MOBILE-002.
+
+## MOBILE-001: Read-only Home usability audit and proposed actions
+
+Date: 2026-12-31 (America/Denver)
+
+Status: Inspection complete. Remediation is proposed only; no website code, data or deployment changed.
+
+Scope: Inspect the live first-visit state, mobile Home sections, navigation, event browsing and registration at 390x844 and 320x700; document prioritized action items. The user explicitly requested discussion and no coding. Any mobile section-behavior or copy changes below remain proposals.
+
+Observed: At 320 px, the introduction scales to about 78%, event browsing to 86% and the FAQ/registration section to 84% to fit individual screens. Introductory body copy appears near 11 px and event metadata/Register treatment near 9.4 px; form text appears near 13.5 px with small labels. The introductory event artwork is a small side thumbnail while the same event is repeated in the next section. Event date/archive/slider controls occupy several rows before the first card. Registration retains two-column fields, with the verification widget beside a visually detached Register control. The first-visit cookie panel covers the lower introductory event action. Programme rows combine numbers, thumbnails, descriptions and expand controls; header exposes logo, sign-in, theme and menu simultaneously. No horizontal page overflow or JavaScript page errors were observed; those functional checks do not establish mobile usability.
+
+Proposed priorities: (1) replace mobile fit-to-one-screen scaling with natural scrolling while retaining desktop behavior; this explicitly changes the existing mobile section rule and is not yet implemented, (2) reduce the mobile hero to headline/one sentence/free note/one clear event CTA, moving supporting copy and volunteer material below, (3) simplify date/slider controls into one compact toolbar with secondary options collapsed, (4) make registration single-column with verification followed by a full-width action, (5) compact the cookie panel while retaining all choices, (6) use readable unscaled type and larger mobile control targets, (7) simplify programme rows and (8) move secondary header controls into the menu. Public copy reductions and mobile-only behavior changes require the user's next implementation instruction. Preserve 3:2 artwork, approved full white card outlines, neutral shadows and existing registration/backend behavior.
+
+## HOME-005: Urgent introductory event-card layout correction
+
+Date: 2026-12-31 (America/Denver)
+
+Status: Deployed and live verification passed on 2026-12-31. Source changes are not committed/pushed.
+
+Plan: Inspect the actual live Home introduction using its real artwork and computed styles, addressing the reported shallow event image and oversized empty card body. Correct only the introductory sidebar/image sizing so the event card follows its content and 3:2 artwork, with the volunteer panel immediately below it. Preserve public text, section/viewport-fitting logic, slider controls, four-card Events layout, white outlines/shadows, registration and existing backend/image storage. Validate the complete first screen using real content (without replacing images with test graphics) at the reported desktop size plus smaller/mobile screens and both themes. Build/publish the isolated correction with --keep-vars, retaining all already-deployed features and excluding unrelated Home/widget edits. Record actual results and any remaining limitations.
+
+Related release entry: RELEASE_NOTES.md, HOME-005.
+
+HOME-005 inspected and verified before publication: A fresh live load served the current 3:2 image styles, but the introduction sidebar still imposed a minimum height and 3fr/1fr rows, stretching the panels and triggering additional viewport scaling. Replaced only these sidebar row/minimum-height rules with content-sized auto rows and stopped the introductory slide flex item from consuming spare height. Public text, 3:2 artwork, four-card Events layout, section-fitting JavaScript, navigation, registration and slider logic are unchanged.
+
+Build and whitespace checks passed. Previewed the candidate CSS against the actual live HTML, fonts, text and existing artwork (no synthetic image replacement), then visually reviewed the complete desktop first screen. Browser checks at 1798x820, 1440x900, 1280x720, 390x844 and 320x700 in both themes passed for real-image loading, 3:2 image shape, no stretched card-body gap, content-height volunteer panel, Home fitting, no page-width overflow, zero page errors and next/previous programme controls. Measured spacing between metadata and actions was 5-8 px. Live publication and final verification remain pending; no production records or image objects were changed.
+
+HOME-005 deployed outcome: Published the isolated correction with --keep-vars as Worker version 07c4bff0-7414-4363-9f74-87b0a7611b2b. Live Home serves compact-home-Byn73npc.css, verified byte-for-byte against the build. Real-content live checks passed in both themes at six viewport sizes, including 1798x820 and the shorter 1440x656 desktop case, plus mobile down to 320x700. Confirmed loaded real artwork at 3:2, sidebar minimum height of zero, 5-8 px metadata/action spacing, content-height volunteer panel, existing section fitting, no page-width overflow, no page errors and working previous/next programme controls. The complete first-screen desktop screenshot was visually reviewed before publication. Inherited viewport scaling still applies on short screens as required by the existing section logic; public copy was not reduced or rewritten. No database migrations, records, stored images, schedules, navigation or registration logic changed. Existing D1/IMAGES bindings and runtime settings were preserved. No correction work remains; refresh an already-open page for the new stylesheet. Source remains uncommitted/unpushed.
+
+## EVENTS-003: Consistent 1200 x 800 artwork proportions
+
+Date: 2026-12-31 (America/Denver)
+
+Status: Deployed and live checks passed on 2026-12-31. Source changes are not committed/pushed.
+
+Plan: Standardize public event/class artwork containers to a responsive 3:2 aspect ratio so 1200 x 800 images fill them without cropping, stretching or empty bands. Cover shared Home/Events cards, the introduction slider, event/class detail images and the existing event popup; audit and remove conflicting fixed-height/mobile image overrides. Show four cards on wide desktops, three on smaller desktops, two on tablets and one with a next-card preview on phones, using CSS only. Preserve section/viewport fitting logic, slider behavior, period/archive filters, current text, metadata, actions, type colors, white full-perimeter card outlines and neutral shadows. Do not change data, uploads, schedules or application logic. Verify actual image-box ratios and 1200 x 800 rendering across responsive sizes and both themes, recheck existing controls, then build/publish the isolated release with --keep-vars while excluding unrelated pending Home/widget changes. Record actual verification and deployment separately.
+
+Related release entry: RELEASE_NOTES.md, EVENTS-003.
+
+EVENTS-003 verified locally: Updated only index.css, the shared events-carousel.css and image-specific compact-home.css rules. Replaced fixed image heights/max-heights with 3:2 proportions, contained positioned images and matching placeholder boxes. Added the four-card wide-desktop CSS breakpoint (1280 px and above), retaining three/two/one layouts below it. Event/class details and popup artwork use the same proportions. No section, viewport-fitting, slider/filter, data or content source logic changed. The isolated release retains the deployed features and applies only image-related changes to its separate Home stylesheet, excluding unrelated pending Home/widget edits.
+
+Validation: Production build and whitespace checks passed. Browser checks on Home and Events at 1440x900, 1657x650, 1100x800, 768x1024, 390x844 and 320x700 in both themes verified 3:2 image boxes, actual 1200 x 800 test artwork, responsive 4/3/2/1 card counts, unchanged Home viewport fitting, no page-width overflow and zero page errors. Also checked introductory-slider image ratios, event-detail/popup image styling, card arrows, month/week navigation and archive/upcoming counts. Existing non-3:2 files remain contained rather than cropped. Publication and live verification are next; no production records, stored images or schema changes are planned.
+
+EVENTS-003 deployed outcome: Published with --keep-vars as Worker version 875ba530-3567-4a3c-b4da-961075f9dd30. Live browser verification passed all 24 Home/Events combinations (six responsive sizes, both themes), confirming 3:2 artwork ratios, 1200 x 800 test-image fit, four/three/two/one card counts, existing section fitting and unchanged slider/month/week/archive controls. Introductory, detail and popup image styles were checked as well. The synthetic test image was applied only to the test browser DOM; no production image or record was modified. Existing public event/class links, Home/Admin/health/Calendar/Events responses, www redirect, image-upload code, unauthorized-upload rejection and byte-exact R2 delivery passed rechecks. Deployment skipped remote migrations and preserved D1/IMAGES bindings and existing settings. Published stylesheets are index-DzQ4XtQj.css, compact-home-BjbqoTSu.css and events-page-B3zvz2ZP.css. The Home stylesheet includes only this image-proportion correction beyond the previous release; unrelated pending Home/widget edits remain excluded. No application/section logic or public text changed. Build and whitespace checks passed; no implementation work remains. Source is uncommitted/unpushed; refresh already-open pages to receive the CSS.
+
+## EVENTS-002: Taller artwork and week/month event slider
+
+Date: 2026-12-31 (America/Denver)
+
+Status: Deployed and live checks passed on 2026-12-31. Source changes are not committed/pushed.
+
+Plan: Replace the shared Home/Events card grid with an accessible horizontal slider, with manual previous/next controls, swipe/keyboard support and all-upcoming/month/week browsing in Denver time. Increase image height and card width so artwork remains prominent without shrinking the entire event section to fit all cards. Group date/time on one row and venue on another; keep recurrence readable separately. Reduce card action height/width and clearly distinguish events, classes and announcements through labeled icons and contrasting full-area background colors. Preserve full white card outlines, neutral shadows, links, archive browsing, recurrence and uploaded images. Add no decorative lines or accent borders. Audit existing Home compact/mobile and introduction-slider overrides so they do not undo the card changes. Verify range boundaries, navigation, responsive presentation, both themes, event/class links and empty states; run appropriate build/type/lint/regression checks. Publish an isolated release preserving the already-deployed image uploader and excluding unrelated pending Home/widget changes, then verify live assets/routes. Record actual results below.
+
+Related release entry: RELEASE_NOTES.md, EVENTS-002.
+
+EVENTS-002 verified locally: Replaced the shared card grid with a three-card desktop/two-card tablet/one-card-plus-preview mobile slider, manual arrows, native horizontal swiping and focused left/right keyboard navigation. Added Denver-time Month/Week browsing with previous/next periods, Today, all-upcoming/all-past options and explicit empty states. The initial month contains the next available programme when the current month has none. Filtered recurring occurrences before grouping so each window retains its own next class date. Images now use 210–275 px desktop and 195–250 px mobile areas with contain sizing; Home fitting can proportionally reduce these on short screens, but measured visible heights remained 176–275 px across tested sizes. Date/time share a row, venue occupies the next, and recurrence remains separately readable. Actions are content-width and 34 px tall before Home fitting. Shared type styles distinguish gold/ticket events, teal/graduation-cap classes and purple/megaphone announcements; white full-perimeter outlines and neutral shadows remain.
+
+Validation: Build/type checking passed, lint reported zero warnings/errors across 114 files, all 48 regression tests passed, and browser checks passed on Home and Events at 1440x900, 1657x650, 768x1024, 390x844 and 320x700 in both themes. Checked arrows/keyboard, month/week navigation, archive/empty states, two-row metadata, compact buttons, type colors, white outlines, viewport fitting and no page-width overflow or page errors. Repeated build/type/regression/browser validation against the isolated release using the published Home stylesheet; the unrelated pending compact-home.css/widget changes remain excluded. Publication with --keep-vars and live checks are next; no database, schedule, image storage or event/class record changes are planned.
+
+EVENTS-002 deployed outcome:
+
+- Published with --keep-vars as Worker version dd405838-7212-42f9-aab8-3c048e8493d4. Home and standalone Events use the new shared slider and card styling. Remote migrations were skipped; no database/schema, schedule, production event/class record, image object or DNS changes were made.
+- Live browser checks passed for card arrows, Month/Week period navigation and all-upcoming links on both Home and Events. All five public event/class detail links match the pre-deployment snapshot. Verified both themes at 1440x900, 1657x650 and 390x844 with zero page errors or page-width overflow; Home fitting remains intact. Live artwork areas measured 170–252 px on Home and 210–252 px on Events across those viewports; actions measured 28–34 px after applicable Home fitting. Date/time occupy one row, venue the next, with recurrence separately readable.
+- Visually reviewed live desktop/mobile captures: artwork is larger and uncropped, gold event badges and teal class cards are distinguishable, actions are compact, and full white card outlines/neutral shadows remain. The served events-page stylesheet matches the built file byte-for-byte. The existing Home stylesheet remains compact-home-DFryaqZX.css, excluding the unrelated pending Home CSS/widget edits.
+- Reverified Home/Admin/health/Events/Calendar HTTP 200 responses, www redirect, deployed image-picker code, live rejection of unauthenticated uploads and byte-exact R2 image delivery. The image-upload feature and IMAGES/D1 bindings remain available.
+- All 48 tests, build, type checking, lint and whitespace checks passed. No implementation work remains for this request. Source changes remain uncommitted/unpushed; already-open pages need refreshing to load the new cards and controls.
+
+## MEDIA-001: Event and class image uploads
+
+Date: 2026-12-31 (America/Denver)
+
+Status: Deployed and live checks passed on 2026-12-31. Source changes are not committed/pushed.
+
+Plan: Add a shared administrator image picker to event/single-class and recurring-class forms, including preview, replacement and removal. Enforce a maximum of 5 MB per image in the browser and server; accept JPEG, PNG, WebP and GIF with server-side file-signature checks. Store uploaded files in dedicated persistent Cloudflare R2 storage under events/ and classes/ folders, with public same-site image URLs and admin-only uploads. Preserve existing image links and the approved full white card outline and neutral shadow; add no decorative lines or accent borders. Validate authentication, size/type rejection, storage/readback and event/class save integration; run build, type checking and lint. Record storage provisioning and deployment separately, and preserve unrelated in-progress Home changes.
+
+Related release entry: RELEASE_NOTES.md, MEDIA-001.
+
+MEDIA-001 implementation verified locally: Added a shared image picker with preview, replacement/removal and existing-URL support to event/single-class and recurring-class forms. Added administrator-only binary uploads capped at 5 MiB (shown as 5 MB), bounded streamed-body reading, supported MIME/file-signature checks, generated filenames, and same-site public image GET/HEAD responses. Runtime/configuration target the dedicated om-yoga-denver-images R2 bucket under events/ and classes/ prefixes. Build, type checking, lint (zero warnings/errors) and all 45 backend/regression tests passed, including exact-limit acceptance, oversized declared/streamed rejection, unauthorized/member rejection, byte-exact image readback, cache/HEAD behavior and saved event/class/session image propagation/removal.
+
+Planned publication follow-up: Provision only the dedicated R2 bucket, complete browser checks, then build a release copy that excludes the unrelated pending compact-home.css and use-turnstile.ts changes. Publish the image feature to the existing Worker with --keep-vars and verify live routes, image delivery and unchanged public event data. No production event/class records or database schema changes are planned. Storage provisioning, browser validation and deployment are still pending. Replaced/detached images are retained so historical/shared references remain valid; automatic unused-image cleanup is outside this change.
+
+MEDIA-001 publication preparation completed: Created the dedicated om-yoga-denver-images R2 bucket without changing existing buckets. Desktop/mobile browser checks passed against isolated local records: oversize rejection, preview, event upload/save/reopen/removal, recurring-class upload/save, responsive picker width and no page errors. The release copy excludes the unrelated pending Home CSS/widget edits and preserves private build environment settings. Its build and all 45 tests passed. Planned live readback uses a copy of the existing public site logo in the new image storage; it does not modify any event/class record. Deployment and live verification remain pending.
+
+MEDIA-001 deployed outcome:
+
+- Published the isolated image-upload release with --keep-vars as Worker version 5e1eac4c-feff-4786-89ba-1bbe7ebccf45. The IMAGES binding points to om-yoga-denver-images. Deployment skipped remote migrations; no event/class record, schema, schedule, DNS or existing bucket was changed.
+- Live Admin assets contain the Image file picker, 5 MB instructions and upload client; unauthenticated live uploads return 401. A copy of the existing public transparent logo was stored in the new events/ folder and served byte-for-byte through the live Worker with image/png and immutable caching. Local browser tests covered authenticated upload/save with isolated accounts; production administrator credentials were not used for an end-to-end sign-in/upload test.
+- Home, Admin, health, Events and Calendar return HTTP 200; www redirects to the primary domain. All five public event/class detail links match the pre-deployment snapshot. The published Home stylesheet remains compact-home-DFryaqZX.css; the unrelated pending Home CSS/widget changes were excluded and remain in the working tree.
+- Build, type checking, lint (zero warnings/errors), all 45 backend/regression tests, desktop/mobile browser checks and whitespace validation passed. HOW-TO-RUN.md and CLOUDFLARE.md document the controls, folders, limits and binding setup.
+- No implementation work remains for image upload. Users with Admin already open should refresh. Changes are deployed but source is uncommitted/unpushed. Automatic removal of unused stored images remains outside this feature; detached images are intentionally retained for historical/shared links.
+
 ## CF-001: Hostinger to Cloudflare domain and database cutover
 
 Date: 2026-12-30 (America/Denver)
@@ -278,3 +380,15 @@ Status: Planned; implementation, validation and deployment pending alongside HOM
 Plan: Add /programmes as a full-size listing that reuses the Home Programmes component, data, filters and accordion details. Add All programs and all six programme detail links to the desktop/mobile navigation, and remove Individuals, FAQ and Join Us from the main menu. Retain the navigation logo unchanged. Point programme-page back links and the footer programme link at the new listing; add it to the sitemap and supply page metadata. Ensure registration links from the listing/detail pages select the requested programme in the Home form. Keep the standalone page in normal document flow; Home retains its compact, viewport-fitting section. Validate routes, filters, programme links, menus and registration targeting, then publish with HOME-002.
 
 Related release entry: RELEASE_NOTES.md, HOME-003.
+
+HOME-002 responsive verification follow-up planned: The Cloudflare widget chooses normal/compact size when it mounts. Add a width-threshold observer so rotating/resizing the form rebuilds the widget at the correct size instead of leaving a 300px widget inside the compact row. Preserve verification callbacks/token validation; resizing across the threshold resets verification as expected. Check that the Register button stays adjacent without overlap.
+
+## HOME-004: Larger upcoming feature and compact orange navigation
+
+Date: 2026-12-30 (America/Denver)
+
+Status: Planned; implementation, validation and deployment pending with HOME-002/HOME-003.
+
+Plan: Enlarge the upcoming inset and its image area, show event artwork with contain sizing so the full image is visible, and reduce the volunteer inset to a compact content-sized row. Let Home sections fill the available viewport height below the header while retaining compact internal padding. Reduce main-header height and use orange backgrounds with navy text/icons on both themes, including programme/mobile menus and account controls. Retain the existing navigation logo asset and all programme links. Keep Events section content, full card outlines/shadows, and registration behavior intact. Verify both themes, image visibility, menus, responsive fit and adjacent verification/submit controls before publishing all current Home changes with --keep-vars.
+
+Related release entry: RELEASE_NOTES.md, HOME-004.

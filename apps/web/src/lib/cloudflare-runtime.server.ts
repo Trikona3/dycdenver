@@ -1,7 +1,12 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { SubmissionDb } from './submission-store.server';
+export type ImageBucket = {
+  put(key: string, value: Uint8Array, options: { httpMetadata: { contentType: string; cacheControl: string } }): Promise<unknown>;
+  get(key: string): Promise<{ body: ReadableStream; size: number; httpEtag: string; httpMetadata?: { contentType?: string } } | null>;
+};
 export type CloudflareRuntime = {
   SUBMISSIONS: SubmissionDb; AUTH_SECRET: string;
+  IMAGES?: ImageBucket;
   EMAIL?: { send(message: { from: string; to: string; subject: string; text: string }): Promise<unknown> };
   MAIL_FROM?: string; WEBSITE_DOMAIN?: string;
 };

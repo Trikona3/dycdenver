@@ -57,6 +57,20 @@ export function useTurnstile() {
 
   useEffect(() => {
     if (!container) return;
+    let compact = container.clientWidth < 300;
+    const observer = new ResizeObserver(() => {
+      const nextCompact = container.clientWidth < 300;
+      if (nextCompact !== compact) {
+        compact = nextCompact;
+        setAttempt(value => value + 1);
+      }
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [container]);
+
+  useEffect(() => {
+    if (!container) return;
     let cancelled = false;
     let api: TurnstileApi | undefined;
     let widgetId: string | undefined;

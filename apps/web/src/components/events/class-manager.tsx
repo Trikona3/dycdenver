@@ -4,6 +4,8 @@ import type { ClassSeries } from '@/lib/recurring-classes';
 import { denverDay, denverInstant, denverClock, seriesSchedule, weekdayNames } from '@/lib/recurring-classes';
 import type { EventItem } from '@/lib/events';
 import { formatEventDate, formatEventTime } from '@/lib/events';
+import { ImagePicker } from '@/components/events/image-picker';
+import { uploadFormImage } from '@/lib/admin-request';
 
 type AdminRequest = (data: Record<string, unknown>) => Promise<{ items?: unknown[]; warning?: string }>;
 
@@ -16,12 +18,13 @@ function SeriesForm({ series, onSave, onCancel }: { series: ClassSeries | null; 
     event.preventDefault(); setBusy(true); setError('');
     const fd = new FormData(event.currentTarget);
     try {
+      const imageUrl = await uploadFormImage(fd, 'classes');
       await onSave({
         title: String(fd.get('title')), type: 'class', summary: String(fd.get('summary') || ''), description: String(fd.get('description') || ''),
         startDate: String(fd.get('startDate')), startTime: String(fd.get('startTime')), durationMinutes: Number(fd.get('durationMinutes')),
         weekdays: fd.getAll('weekdays'), weekInterval: Number(fd.get('weekInterval')), untilDate: String(fd.get('untilDate') || ''),
         excludedDates: skipDates, active: fd.get('active') === 'on',
-        location: String(fd.get('location') || ''), locationUrl: String(fd.get('locationUrl') || ''), imageUrl: String(fd.get('imageUrl') || ''),
+        location: String(fd.get('location') || ''), locationUrl: String(fd.get('locationUrl') || ''), imageUrl,
         whatsappUrl: String(fd.get('whatsappUrl') || ''), capacity: 0,
       });
     } catch (error) { setError(error instanceof Error ? error.message : 'Could not save this class.'); }
@@ -46,7 +49,7 @@ function SeriesForm({ series, onSave, onCancel }: { series: ClassSeries | null; 
       <small>These dates stay omitted when the schedule extends.</small><div className="class-skip-dates">{skipDates.map(day => <button type="button" key={day} onClick={() => setSkipDates(skipDates.filter(value => value !== day))} aria-label={`Remove skip date ${day}`}>{formatEventDate(denverInstant(day, '12:00'))} ×</button>)}</div>
     </div>
     <div className="form-row"><label>Location<input name="location" defaultValue={series?.location || ''} /></label><label>Location link<input name="locationUrl" type="url" defaultValue={series?.locationUrl || ''} /></label></div>
-    <label>Image link<input name="imageUrl" type="url" defaultValue={series?.imageUrl || ''} /></label>
+    <ImagePicker initialUrl={series?.imageUrl} disabled={busy} />
     <label>WhatsApp group invite (optional)<input name="whatsappUrl" type="url" placeholder="https://chat.whatsapp.com/…" defaultValue={series?.whatsappUrl || ''} /><small>Offered after registration. People choose whether to join.</small></label>
     <label className="class-active"><input name="active" type="checkbox" defaultChecked={series?.active ?? true} />Class is active</label>
     <p className="account-hint">All classes are free. The next three months are scheduled automatically. Editing this schedule updates future sessions; individual changes and past sessions are retained.</p>

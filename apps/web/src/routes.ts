@@ -21,5 +21,7 @@ export default [
 	route('api/signup', 'routes/api.signup.ts'),
 	route('api/my-events', 'routes/api.my-events.ts'),
 	route('api/admin', 'routes/api.admin.ts'),
+	route('api/admin/images', 'routes/api.admin.images.ts'),
+	route('images/uploads/*', 'routes/uploaded-image.ts'),
 	route('api/*', 'routes/api.$.ts'),
 ] satisfies RouteConfig;

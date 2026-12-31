@@ -36,6 +36,24 @@ work independently of email delivery.
 
 ## Events and recurring classes
 
+Recommended event/class artwork: 1200 x 800 pixels (3:2 landscape). Public card,
+introduction-slider, detail and popup image areas follow this ratio responsively.
+
+Public Home and Events show a horizontal card slider. Use Show > Month or Week
+and the date arrows to browse a period; Today returns to the current Denver
+period. All upcoming / All past and the Archive tab retain full-list browsing.
+When the current month has no upcoming programmes, the first view opens on the
+next available month. Card arrows, left/right keys on the focused slider, and
+horizontal swiping move through the cards. Events use gold labels/ticket icons;
+classes use teal/green labels/graduation-cap icons.
+
+In /admin, use Events > Edit (or Add event), or Recurring classes > Edit (or Add
+recurring class). Under Image, choose a JPEG, PNG, WebP or GIF up to 5 MB. A
+preview appears immediately; Save event / Save class uploads and attaches it.
+Remove image detaches the picture when saved. Existing image URLs still work.
+Single classes in Events use the same upload control. Only administrators may
+upload. Files persist in Cloudflare R2, separate from site build assets.
+
 Use Admin, Events, Add event for a one-off event or class session. Enter dates,
 description and venue. Public dates display in Denver time. Events and calendar
 share the same records; content edits do not require a code deployment.

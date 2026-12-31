@@ -46,7 +46,7 @@ export default {
 		const response = await withCloudflare(env, () => handleRequest(new Request(request, { headers }), context));
 		const responseHeaders = new Headers(response.headers);
 		if (url.pathname === '/account-action') responseHeaders.set('Referrer-Policy', 'no-referrer');
-		responseHeaders.set('Cache-Control', 'no-store');
+		if (!url.pathname.startsWith('/images/uploads/')) responseHeaders.set('Cache-Control', 'no-store');
 		responseHeaders.set('X-Content-Type-Options', 'nosniff');
 		responseHeaders.set('X-Deployment-Platform', 'cloudflare-workers');
 		return new Response(response.body, {

@@ -9,6 +9,7 @@ files are retained for reference and are not run or deployed.
 - Custom domains: dycdenver.org and www.dycdenver.org
 - Staging: https://om-yoga-denver.trikonamc.workers.dev
 - D1: om-yoga-denver-submissions, bound as SUBMISSIONS
+- R2 image storage: om-yoga-denver-images, bound as IMAGES
 - Repository: Trikona3/dycdenver, production branch main
 - Daily schedule: 15 9 * * *, extending the next three months of classes
 
@@ -18,7 +19,19 @@ Hostinger A/AAAA records or www CNAME. The krishnarjuna subdomain is unchanged.
 ## Database and migrations
 
 Existing users and their password hashes were migrated to D1 with the events.
-Images are local static assets in apps/web/public/images. Private migration
+Static images remain in apps/web/public/images. Admin uploads are stored in the
+dedicated om-yoga-denver-images R2 bucket, under events/ and classes/ folders.
+The private bucket is bound as IMAGES in wrangler.jsonc; the Worker serves only
+supported images through /images/uploads/<folder>/<generated-filename>.
+Uploads require an administrator session and are limited to 5 MiB (shown as
+5 MB) in both the browser and server. JPEG, PNG, WebP and GIF are accepted;
+server MIME/signature checks reject unsupported content, including SVG.
+Replaced/detached images remain stored to preserve historical/shared references.
+For a new Cloudflare account, create this bucket before deploying:
+`npx wrangler@4.176.0 r2 bucket create om-yoga-denver-images`.
+Wrangler local development uses separate local R2 storage automatically.
+Workers Builds tokens must have access to this bucket as well as the Worker/D1.
+Private migration
 backups are in ignored .cache/cloudflare-cutover; never commit them. The original
 source database remains a backup and is no longer a live dependency.
 
