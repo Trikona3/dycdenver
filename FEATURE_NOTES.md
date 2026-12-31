@@ -118,7 +118,7 @@ Related release entry: RELEASE_NOTES.md, CF-003.
 
 ## CF-004: Admin events and classes visibility
 
-Status: Fixed and validated locally; production deployment next.
+Status: Fixed, validated and deployed to production. Source committed locally; not pushed.
 
 Plan: Verify current DNS/site/email binding status, inspect live D1 record counts and admin/session/list requests, fix the cause of missing admin lists without recreating or deleting production records, and show request failures distinctly from empty results. Add regression coverage, run appropriate validation, update both notes and commit the fix. Keep credentials and private records out of outputs.
 
@@ -131,3 +131,13 @@ CF-004 diagnosis and validation:
 - Regression test failed before the fix and passes afterward. Type checking, lint (zero warnings/errors), production build and all 37 tests pass. Tests cover a real SDK refresh, six migrated-style records including three classes, invalid sessions and error handling.
 - Mail DNS remains correct and live public routes return HTTP 200. Outgoing website email still has no EMAIL binding and is separate from this Admin fix.
 - Planned execution: commit reviewed source and notes, deploy the existing Worker with --keep-vars, verify live empty-body refresh behavior and client assets, and confirm D1 counts remain unchanged. Preserve database records, schema, secrets and domain mappings. Production user sign-in will require the existing password if an old session is cleared.
+
+CF-004 production result:
+
+- Source fix committed as 34d6a2c and deployed to om-yoga-denver with --keep-vars. Worker version: d3ebb695-ab2b-42b4-94ff-0e8cd155a696. No production schema migration was run by this manual deployment.
+- Live Admin serves the new admin-main-Cvaf0gvM.js client and awaited session guard; the retry UI and single-class guidance are present in the published asset.
+- Empty-body auth-refresh with an intentionally invalid non-user token now returns the correct HTTP 401 Please sign in again, rather than the reproduced HTTP 400 Invalid JSON body. Real SDK refresh with a valid local fixture account returns 200 in the passing integration suite.
+- Public health, Admin shell, events and calendar return 200. Both website custom domains, KrishnArjuna mapping and required Worker secrets are retained.
+- Post-deployment read-only D1 checks confirm all six items remain: three events and three standalone classes. No user/event/class records were recreated, deleted or edited.
+- Existing sessions rejected after the migration must sign in again using their existing password. A production sign-in with the user's credentials was not automated; credential values were not requested or exposed.
+- Feature/release notes updated with deployment evidence. Outgoing website email remains a separate pending setup; Hostinger mail DNS remains verified.
