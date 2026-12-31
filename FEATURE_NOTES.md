@@ -151,3 +151,11 @@ Plan: Add a readable recurrence line using each saved recurring-class schedule, 
 CF-005 validation: Cards now show a repeat icon and labels such as Repeats every Saturday or Repeats every other Monday and Wednesday, derived from the saved class master. Public loaders attach only the formatted label, not private class links. One-off classes do not get a recurrence label. Existing date, time, location, layout and links remain intact. The scheduler currently exposes weekly/every-other-week choices; no monthly schedule was added or inferred. Type checking, lint (zero warnings/errors), production build, whitespace checks and all 38 tests passed, including a public-rendering/private-link regression. Ready for local commit and deployment with --keep-vars.
 
 CF-005 production result: Source commit 7db77dd deployed with --keep-vars as Worker version 8f6becf3-c278-49aa-ac92-6301829fcabe. Live Home and Events both return 200 and visibly render Repeats every Saturday and Repeats every Sunday from the existing saved class schedules. No schedule, session, schema or mailbox data was changed. The build, type checking, lint and all 38 tests passed. Feature and release notes include the validated outcome.
+
+## CF-006: Visible event and class card outlines
+
+Status: Implemented and built; deployment next.
+
+Plan: Strengthen the shared full-perimeter event/class card outline with a thin translucent white border and subtle neutral grey shadow, including hover/focus visibility. Retain the existing card dimensions and responsive grid. Apply to Home and Events via the shared card selector. Build, check the published CSS, update both notes, commit and deploy to the existing Worker with current data and variables preserved.
+
+CF-006 validation: Shared event/class cards now have a 1px white border at 70% opacity and a soft neutral-grey shadow. Hover and keyboard focus brighten the whole outline to solid white and strengthen the shadow. The existing 1px border width, corner radius and responsive grid dimensions are retained. Production build and whitespace checks passed. This is a reversible CSS-only presentation change; no new tests or database changes were needed. Ready for local commit and deployment with --keep-vars.

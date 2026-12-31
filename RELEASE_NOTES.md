@@ -82,3 +82,9 @@ Planned: Display the saved recurrence and weekdays on public recurring-class car
 CF-005 validated locally: Added schedule-derived recurrence lines to shared Home/Events cards, supporting configured weekdays and weekly/every-other-week cadence. One-off classes remain unchanged and private links are excluded. Type checking, lint, production build and all 38 tests pass. Commit and production deployment are next.
 
 CF-005 deployed: Commit 7db77dd, Worker version 8f6becf3-c278-49aa-ac92-6301829fcabe. Verified live recurrence text on both Home and Events: Repeats every Saturday and Repeats every Sunday. Labels use saved master weekdays and cadence; one-off classes are unchanged. All 38 tests, type checking, lint and build pass. No schedule or database change was required. Source commits remain local.
+
+## Unreleased - CF-006: Visible event and class cards
+
+Planned: Add a thin white outline around the full card and a subtle neutral grey shadow to improve visibility on Home and Events. Preserve existing responsive card layout. Build and live CSS verification pending.
+
+CF-006 built: Added a 1px white full-perimeter border and soft grey shadow to shared event/class cards, with brighter hover/focus edges. Existing layout dimensions are preserved. Production build and whitespace checks pass; production deployment is next. Saved this user-approved card treatment in AGENTS.md.
