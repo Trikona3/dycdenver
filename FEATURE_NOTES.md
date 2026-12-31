@@ -154,8 +154,10 @@ CF-005 production result: Source commit 7db77dd deployed with --keep-vars as Wor
 
 ## CF-006: Visible event and class card outlines
 
-Status: Implemented and built; deployment next.
+Status: Deployed; live stylesheet verified on Home and Events.
 
 Plan: Strengthen the shared full-perimeter event/class card outline with a thin translucent white border and subtle neutral grey shadow, including hover/focus visibility. Retain the existing card dimensions and responsive grid. Apply to Home and Events via the shared card selector. Build, check the published CSS, update both notes, commit and deploy to the existing Worker with current data and variables preserved.
 
 CF-006 validation: Shared event/class cards now have a 1px white border at 70% opacity and a soft neutral-grey shadow. Hover and keyboard focus brighten the whole outline to solid white and strengthen the shadow. The existing 1px border width, corner radius and responsive grid dimensions are retained. Production build and whitespace checks passed. This is a reversible CSS-only presentation change; no new tests or database changes were needed. Ready for local commit and deployment with --keep-vars.
+
+CF-006 deployed: Source commit 0bf5ecf deployed with --keep-vars as Worker version 5ee20438-7c60-42a2-a43d-de1037a696b0. Home and Events return 200 and reference index-CzuDQKkm.css. Direct inspection confirms the published full white border (#ffffffb3), grey shadow (#78809138), and solid-white hover/focus border with stronger shadow. Existing border width and grid rules are preserved. No application logic, schedule or data changed. Notes updated; source commits remain local.

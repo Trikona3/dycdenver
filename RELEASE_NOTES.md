@@ -83,8 +83,10 @@ CF-005 validated locally: Added schedule-derived recurrence lines to shared Home
 
 CF-005 deployed: Commit 7db77dd, Worker version 8f6becf3-c278-49aa-ac92-6301829fcabe. Verified live recurrence text on both Home and Events: Repeats every Saturday and Repeats every Sunday. Labels use saved master weekdays and cadence; one-off classes are unchanged. All 38 tests, type checking, lint and build pass. No schedule or database change was required. Source commits remain local.
 
-## Unreleased - CF-006: Visible event and class cards
+## 2026-12-30 - CF-006: Visible event and class cards
 
 Planned: Add a thin white outline around the full card and a subtle neutral grey shadow to improve visibility on Home and Events. Preserve existing responsive card layout. Build and live CSS verification pending.
 
 CF-006 built: Added a 1px white full-perimeter border and soft grey shadow to shared event/class cards, with brighter hover/focus edges. Existing layout dimensions are preserved. Production build and whitespace checks pass; production deployment is next. Saved this user-approved card treatment in AGENTS.md.
+
+CF-006 deployed: Commit 0bf5ecf, Worker version 5ee20438-7c60-42a2-a43d-de1037a696b0. Verified Home/Events load the new stylesheet and that published CSS contains the full white border, neutral grey shadow and brighter hover/focus state. Build and whitespace checks passed. No database or scheduling changes. Source commits remain local.
