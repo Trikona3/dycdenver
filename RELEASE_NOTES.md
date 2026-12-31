@@ -75,8 +75,10 @@ CF-004 validated locally: Fixed the migrated auth-refresh endpoint rejecting the
 
 CF-004 deployed: Source commit 34d6a2c, Worker version d3ebb695-ab2b-42b4-94ff-0e8cd155a696, deployed with --keep-vars. Live Admin assets and the corrected empty-body session-refresh response are verified; public health/events/calendar return 200. Website domains, KrishnArjuna and required secrets are preserved. D1 still contains three events and three single class sessions. All 37 tests, type checking, lint and the production build passed. Refresh Admin and sign in using the existing password when an obsolete session is rejected. Production user credentials were not used for an automated sign-in. Source commits remain local; the Git-triggered deployment and outgoing application email remain separate pending work.
 
-## Unreleased - CF-005: Recurrence on class cards
+## 2026-12-30 - CF-005: Recurrence on class cards
 
 Planned: Display the saved recurrence and weekdays on public recurring-class cards on Home and Events, alongside the next session date/time. One-off classes remain unchanged. No schedule or database changes are planned. Validation, commit and deployment results pending.
 
 CF-005 validated locally: Added schedule-derived recurrence lines to shared Home/Events cards, supporting configured weekdays and weekly/every-other-week cadence. One-off classes remain unchanged and private links are excluded. Type checking, lint, production build and all 38 tests pass. Commit and production deployment are next.
+
+CF-005 deployed: Commit 7db77dd, Worker version 8f6becf3-c278-49aa-ac92-6301829fcabe. Verified live recurrence text on both Home and Events: Repeats every Saturday and Repeats every Sunday. Labels use saved master weekdays and cadence; one-off classes are unchanged. All 38 tests, type checking, lint and build pass. No schedule or database change was required. Source commits remain local.

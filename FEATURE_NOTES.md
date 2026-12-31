@@ -144,8 +144,10 @@ CF-004 production result:
 
 ## CF-005: Recurrence on public class cards
 
-Status: Implemented and validated locally; deployment next.
+Status: Deployed and verified on Home and Events. Source committed locally; not pushed.
 
 Plan: Add a readable recurrence line using each saved recurring-class schedule, covering the existing weekly/every-other-week settings and configured weekdays. Show it on the shared cards used by Home and Events. Preserve each session date/time and one-off class behavior; do not infer recurrence from a class title or invent a monthly schedule. Keep private class links out of public data. Validate schedule formatting and public rendering, update the notes, commit and deploy the reviewed change to the existing Worker with current variables and data preserved.
 
 CF-005 validation: Cards now show a repeat icon and labels such as Repeats every Saturday or Repeats every other Monday and Wednesday, derived from the saved class master. Public loaders attach only the formatted label, not private class links. One-off classes do not get a recurrence label. Existing date, time, location, layout and links remain intact. The scheduler currently exposes weekly/every-other-week choices; no monthly schedule was added or inferred. Type checking, lint (zero warnings/errors), production build, whitespace checks and all 38 tests passed, including a public-rendering/private-link regression. Ready for local commit and deployment with --keep-vars.
+
+CF-005 production result: Source commit 7db77dd deployed with --keep-vars as Worker version 8f6becf3-c278-49aa-ac92-6301829fcabe. Live Home and Events both return 200 and visibly render Repeats every Saturday and Repeats every Sunday from the existing saved class schedules. No schedule, session, schema or mailbox data was changed. The build, type checking, lint and all 38 tests passed. Feature and release notes include the validated outcome.
