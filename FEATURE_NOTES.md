@@ -141,3 +141,11 @@ CF-004 production result:
 - Post-deployment read-only D1 checks confirm all six items remain: three events and three standalone classes. No user/event/class records were recreated, deleted or edited.
 - Existing sessions rejected after the migration must sign in again using their existing password. A production sign-in with the user's credentials was not automated; credential values were not requested or exposed.
 - Feature/release notes updated with deployment evidence. Outgoing website email remains a separate pending setup; Hostinger mail DNS remains verified.
+
+## CF-005: Recurrence on public class cards
+
+Status: Implemented and validated locally; deployment next.
+
+Plan: Add a readable recurrence line using each saved recurring-class schedule, covering the existing weekly/every-other-week settings and configured weekdays. Show it on the shared cards used by Home and Events. Preserve each session date/time and one-off class behavior; do not infer recurrence from a class title or invent a monthly schedule. Keep private class links out of public data. Validate schedule formatting and public rendering, update the notes, commit and deploy the reviewed change to the existing Worker with current variables and data preserved.
+
+CF-005 validation: Cards now show a repeat icon and labels such as Repeats every Saturday or Repeats every other Monday and Wednesday, derived from the saved class master. Public loaders attach only the formatted label, not private class links. One-off classes do not get a recurrence label. Existing date, time, location, layout and links remain intact. The scheduler currently exposes weekly/every-other-week choices; no monthly schedule was added or inferred. Type checking, lint (zero warnings/errors), production build, whitespace checks and all 38 tests passed, including a public-rendering/private-link regression. Ready for local commit and deployment with --keep-vars.

@@ -49,6 +49,17 @@ export function denverInstant(day: string, time: string): string {
   return new Date(Math.min(...candidates)).toISOString();
 }
 
+/** Describe only the recurrence configured on the class master. */
+export function seriesRecurrence(series: Pick<ClassSeries, 'weekdays' | 'weekInterval'>): string {
+  const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const days = [...new Set(series.weekdays)].filter(day => /^[0-6]$/.test(day)).sort().map(day => names[Number(day)]);
+  if (!days.length || !Number.isInteger(series.weekInterval) || series.weekInterval < 1) return '';
+  const weekdays = new Intl.ListFormat('en-US', { style: 'long', type: 'conjunction' }).format(days);
+  if (series.weekInterval === 1) return 'Repeats every ' + weekdays;
+  if (series.weekInterval === 2) return 'Repeats every other ' + weekdays;
+  return 'Repeats every ' + series.weekInterval + ' weeks on ' + weekdays;
+}
+
 export function seriesSchedule(series: ClassSeries): string {
   const days = [...series.weekdays].sort().map(day => weekdayNames[Number(day)]).join(', ');
   const [hour, minute] = series.startTime.split(':').map(Number);

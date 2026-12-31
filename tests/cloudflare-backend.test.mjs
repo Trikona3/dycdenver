@@ -51,6 +51,11 @@ test('Cloudflare-only backend: accounts, admin, recurring exceptions, private re
     const data = { title: 'Free class', type: 'class', startDate: start, startTime: '16:30', durationMinutes: 60, weekdays: [weekday], weekInterval: 1, excludedDates: [], active: true, whatsappUrl: 'https://chat.whatsapp.com/PrivateInvite' };
     const saved = await post('/api/admin', { operation: 'save_series', data }, admin.token);
     assert.ok(saved.id); assert.equal(saved.warning, undefined);
+    const publicEvents = await request('/events');
+    const publicEventsHtml = await publicEvents.text();
+    assert.equal(publicEvents.status, 200);
+    assert.ok(publicEventsHtml.includes('Repeats every ' + ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][Number(weekday)]));
+    assert.ok(!publicEventsHtml.includes('PrivateInvite'), 'Schedule labels must not expose private class links');
     let sessions = (await post('/api/admin', { operation: 'list_events' }, admin.token)).items.filter(event => event.seriesId === saved.id);
     assert.ok(sessions.length >= 12);
     const first = sessions.sort((a, b) => a.date.localeCompare(b.date))[0];

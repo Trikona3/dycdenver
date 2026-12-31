@@ -15,6 +15,7 @@ export type EventItem = {
   created: string;
   updated: string;
   seriesId?: string;
+  recurrenceLabel?: string;
   occurrenceDate?: string;
   isException?: boolean;
   cancelled?: boolean;

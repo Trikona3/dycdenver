@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { denverClock, denverDay, denverInstant, planSessions, safeWhatsappUrl, threeMonthHorizon } from '../apps/web/src/lib/recurring-classes.ts';
+import { denverClock, denverDay, denverInstant, planSessions, safeWhatsappUrl, seriesRecurrence, threeMonthHorizon } from '../apps/web/src/lib/recurring-classes.ts';
 import { classSeriesSchema, eventEditSchema } from '../apps/web/src/lib/class-validation.ts';
 import { createSubmissionSchema } from '../apps/web/src/lib/submission-validation.ts';
 import { buildMemberClasses, memberSeriesIds } from '../apps/web/src/lib/member-events.ts';
@@ -77,4 +77,11 @@ test('member class cards use owned registrations only, deduplicate, skip cancell
   assert.equal(result[0].whatsappUrl, series.whatsappUrl);
   assert.ok(!JSON.stringify(result).includes('secret'));
   assert.equal(buildMemberClasses(records, [{ ...series, active: false }], sessions, member, now)[0].nextSession, null);
+});
+
+test('class card recurrence follows saved weekdays and interval rather than the next occurrence date', () => {
+  assert.equal(seriesRecurrence(series), 'Repeats every Saturday');
+  assert.equal(seriesRecurrence({ ...series, weekdays: ['3', '1'], weekInterval: 2 }), 'Repeats every other Monday and Wednesday');
+  assert.equal(seriesRecurrence({ ...series, weekdays: ['0', '6'], weekInterval: 3 }), 'Repeats every 3 weeks on Sunday and Saturday');
+  assert.equal(seriesRecurrence({ ...series, weekdays: [] }), '');
 });

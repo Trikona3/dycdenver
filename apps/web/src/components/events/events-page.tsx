@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Calendar, Clock, MapPin, ArrowRight } from 'lucide-react';
+import { Calendar, Clock, MapPin, ArrowRight, Repeat2 } from 'lucide-react';
 import type { EventItem } from '@/lib/events';
 import { distinctClassEvents, formatEventDate, formatEventTime, isJanuaryGitaParayanamEvent, isPast } from '@/lib/events';
 
@@ -19,6 +19,7 @@ function EventCard({ event, archived }: { event: EventItem; archived: boolean })
           <p style={{ fontSize: 15, color: 'var(--subtle)', lineHeight: 1.6 }}>{event.summary}</p>
         ) : null}
         <div className="event-meta">
+          {event.recurrenceLabel && <span><Repeat2 size={15} aria-hidden="true" /> {event.recurrenceLabel}</span>}
           <span>
             <Calendar size={15} /> {formatEventDate(event.date)}
           </span>
