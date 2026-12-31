@@ -53,6 +53,10 @@ DMARC restoration recheck planned: Following the user's confirmation, verify Hos
 
 DMARC restoration recheck result: Both resolvers now confirm correct MX/SPF/DKIM values. They return two DMARC policies: a Cloudflare p=none reporting policy and the restored strict p=reject policy. Consolidate them into one strict record retaining the existing Cloudflare rua reporting destination. Mailbox delivery and outgoing application mail remain unverified. This check changed only project notes.
 
+Final DMARC consolidation check planned: Confirm a single strict policy with Cloudflare reporting and correct Hostinger mail DNS through both public resolvers. No live DNS changes or mail delivery test are included.
+
+Final result: Cloudflare and Google public DNS agree on both correct MX records, one correct SPF record, all three DKIM CNAMEs and a single strict DMARC policy. Duplicate-policy issue resolved. The active policy omits rua; optional aggregate reporting is not configured. Hostinger mail DNS is ready for a real send/receive test, which has not been performed. Outgoing application email setup remains pending.
+
 ## Unreleased - CF-003: Migration source commit
 
 Status: Committed locally on 2026-12-30; not pushed.

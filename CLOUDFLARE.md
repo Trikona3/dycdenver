@@ -94,11 +94,10 @@ the mailbox. Cloudflare remains the DNS and website provider.
 After the user applied mail records, Cloudflare public DNS confirms both
 Hostinger MX records, the Hostinger SPF record and all three DKIM CNAMEs below.
 The latest recheck confirms that Google public DNS now agrees on MX/SPF/DKIM.
-Both resolvers return two TXT policies at _dmarc: a Cloudflare reporting policy
-with p=none and the restored policy with p=reject; sp=reject; adkim=s; aspf=s;.
-Consolidate these into one DMARC TXT record: retain the strict policy and add
-the existing Cloudflare rua reporting destination to it, then remove the extra
-p=none policy. TTL Auto. A single DMARC policy must remain at _dmarc.
+Both resolvers now return exactly one TXT policy at _dmarc:
+v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s;. The duplicate-policy issue is
+resolved. The active policy omits rua, so optional aggregate reporting is not
+configured. Hostinger mail DNS is ready for a mailbox send/receive test.
 The agent's DNS API access remains unavailable; this verification changed no
 live records. Actual mailbox send/receive delivery has not been tested.
 
@@ -118,7 +117,7 @@ These are the standard Hostinger values now visible through Cloudflare public
 DNS. Confirm the mailbox service in Hostinger hPanel > Emails > Mailboxes > Domain settings;
 Hostinger-sold Titan mailboxes use different DNS values. Set mail CNAMEs to
 DNS-only in Cloudflare. Replace/merge the existing SPF record rather than
-adding a second SPF record. Consolidate DMARC as described above. Retain
+adding a second SPF record. Retain the single strict DMARC policy above. Retain
 the existing mailbox account and messages, website custom domains and
 KrishnArjuna mapping. Once authorized DNS access is available, apply the
 provider-confirmed values and verify DNS and mailbox delivery.
