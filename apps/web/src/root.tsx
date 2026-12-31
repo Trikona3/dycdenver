@@ -10,6 +10,7 @@ import {
 import type { Route } from './+types/root';
 import stylesheet from '@/index.css?url';
 import compactHomeStylesheet from '@/compact-home.css?url';
+import mobileStylesheet from '@/mobile.css?url';
 import { siteOrigin } from '@/lib/site-origin.server';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
@@ -18,6 +19,7 @@ import { CookieBannerProvider } from '@/components/cookie-banner';
 export const links: Route.LinksFunction = () => [
 	{ rel: 'stylesheet', href: stylesheet, precedence: 'default' },
 	{ rel: 'stylesheet', href: compactHomeStylesheet, precedence: 'default' },
+	{ rel: 'stylesheet', href: mobileStylesheet, precedence: 'default' },
 	{ rel: 'icon', href: '/om-yoga-denver-logo-gold-transparent.png', type: 'image/png', sizes: '1254x1254' },
 	{ rel: 'preconnect', href: 'https://fonts.googleapis.com' },
 	{

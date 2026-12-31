@@ -16,12 +16,16 @@ export function ThemeToggle() {
 
   useEffect(() => {
     setTheme(readTheme());
+    const sync = () => setTheme(readTheme());
+    window.addEventListener('themechange', sync);
+    return () => window.removeEventListener('themechange', sync);
   }, []);
 
   const toggle = () => {
     const next: Theme = theme === 'midnight' ? 'warm' : 'midnight';
     setTheme(next);
     document.documentElement.setAttribute('data-theme', next);
+    window.dispatchEvent(new Event('themechange'));
     try {
       localStorage.setItem(STORAGE_KEY, next);
     } catch {

@@ -68,12 +68,14 @@ export default function HomePage({ loaderData }: Route.ComponentProps) {
       <ViewportSection>
         <section className="home-landing section-rail" aria-labelledby="hero-title">
           <Hero />
+          <div className="mobile-intro-volunteer"><Volunteer compact id="mobile-volunteer" onEnquire={setProgramme} /></div>
           <aside className="landing-aside" aria-label="Upcoming programmes and volunteering">
             <Upcoming events={loaderData.upcoming} unavailable={loaderData.scheduleUnavailable} />
             <Volunteer onEnquire={setProgramme} />
           </aside>
         </section>
       </ViewportSection>
+      <Upcoming mobile events={loaderData.upcoming} unavailable={loaderData.scheduleUnavailable} />
       <ViewportSection><EventsPage events={loaderData.events} embedded /></ViewportSection>
       <ViewportSection><Programmes onEnquire={setProgramme} /></ViewportSection>
       <ViewportSection className="home-final-row">

@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router';
 import { Calendar, Clock, MapPin, ArrowRight, Repeat2, GraduationCap, Ticket, Megaphone, ChevronLeft, ChevronRight } from 'lucide-react';
-import type { EventItem } from '@/lib/events';
+import type { EventItem, EventType } from '@/lib/events';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { distinctClassEvents, formatEventDate, formatEventTime, isJanuaryGitaParayanamEvent, isPast } from '@/lib/events';
 import { denverDateKey } from '@/lib/calendar';
 import { eventWindowBounds, inEventWindow, shiftEventWindow, type EventWindow } from '@/lib/event-window';
@@ -46,12 +47,17 @@ export function EventCard({ event, archived }: { event: EventItem; archived: boo
 }
 
 export function EventsPage({ events, embedded = false }: { events: EventItem[]; embedded?: boolean }) {
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtersId = useId();
+  const isMobile = useIsMobile();
+  const [mobileType, setMobileType] = useState<EventType | 'all'>(embedded ? 'class' : 'all');
+  const visibleEvents = isMobile && mobileType !== 'all' ? events.filter(event => event.type === mobileType) : events;
   const [tab, setTab] = useState<'upcoming' | 'archive'>('upcoming');
   const now = new Date();
-  const upcoming = distinctClassEvents(events
+  const upcoming = distinctClassEvents(visibleEvents
     .filter((e) => !isPast(e, now))
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()));
-  const archived = distinctClassEvents(events
+  const archived = distinctClassEvents(visibleEvents
     .filter((e) => isPast(e, now))
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
   const [range, setRange] = useState<EventWindow>('month');
@@ -59,15 +65,21 @@ export function EventsPage({ events, embedded = false }: { events: EventItem[]; 
     const today = denverDateKey(now);
     return upcoming.some(event => inEventWindow(event, 'month', today)) ? today : denverDateKey(upcoming[0]?.date || now);
   });
+  useEffect(() => {
+    if (!isMobile) return;
+    const today = denverDateKey(new Date());
+    const next = distinctClassEvents(events.filter(event => !isPast(event) && (mobileType === 'all' || event.type === mobileType)).sort((a, b) => a.date.localeCompare(b.date)));
+    setAnchor(next.some(event => inEventWindow(event, 'month', today)) ? today : denverDateKey(next[0]?.date || new Date()));
+  }, [isMobile, mobileType, events]);
   // Filter occurrences before grouping recurring classes so each period shows its own next session.
   const source = tab === 'upcoming'
-    ? events.filter(event => !isPast(event, now)).sort((a, b) => a.date.localeCompare(b.date))
-    : events.filter(event => isPast(event, now)).sort((a, b) => b.date.localeCompare(a.date));
+    ? visibleEvents.filter(event => !isPast(event, now)).sort((a, b) => a.date.localeCompare(b.date))
+    : visibleEvents.filter(event => isPast(event, now)).sort((a, b) => b.date.localeCompare(a.date));
   const list = distinctClassEvents(source.filter(event => inEventWindow(event, range, anchor)));
   const period = range === 'all' ? '' : eventWindowBounds(range, anchor).label;
 
   return (
-    <section className={`section-rail events-page events-carousel-section${embedded ? ' home-events' : ''}`}>
+    <section id={embedded ? 'events' : undefined} className={`section-rail events-page events-carousel-section${embedded ? ' home-events' : ''}`}>
       <div className="events-head">
         <div>
           <span className="eyebrow" style={{ color: 'var(--clay)' }}>
@@ -85,6 +97,12 @@ export function EventsPage({ events, embedded = false }: { events: EventItem[]; 
       </div>
       <p className="free-note">All programs and events are free.</p>
 
+      <div className="mobile-event-toolbar">
+        <select aria-label="Programme type" value={mobileType} onChange={event => setMobileType(event.target.value as EventType | 'all')}><option value="class">Classes</option><option value="event">Events</option><option value="announcement">Announcements</option><option value="all">All programmes</option></select>
+        <span className="sr-only" aria-live="polite">{tab === 'archive' ? 'Archive' : 'Upcoming'} · {period || (tab === 'archive' ? 'All past' : 'All dates')} · {list.length} programmes</span>
+        <button type="button" aria-expanded={filtersOpen} aria-controls={filtersId} onClick={() => setFiltersOpen(open => !open)}>Filters</button>
+      </div>
+      <div className="event-filter-panel" id={filtersId} data-open={filtersOpen}>
       <div className="event-tabs">
         <button
           type="button"
@@ -112,6 +130,7 @@ export function EventsPage({ events, embedded = false }: { events: EventItem[]; 
           <button type="button" aria-label={`Next ${range}`} onClick={() => setAnchor(shiftEventWindow(range, anchor, 1))}><ChevronRight size={18} /></button>
           <button type="button" className="event-period-today" onClick={() => setAnchor(denverDateKey(new Date()))}>Today</button>
         </div>}
+      </div>
       </div>
 
       {list.length === 0 ? (

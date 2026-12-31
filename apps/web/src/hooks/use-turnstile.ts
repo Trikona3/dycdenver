@@ -54,23 +54,21 @@ export function useTurnstile() {
   const [attempt, setAttempt] = useState(0);
   const [isVerified, setIsVerified] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [widgetSize, setWidgetSize] = useState<'normal' | 'compact' | null>(null);
 
   useEffect(() => {
-    if (!container) return;
-    let compact = container.clientWidth < 300;
-    const observer = new ResizeObserver(() => {
-      const nextCompact = container.clientWidth < 300;
-      if (nextCompact !== compact) {
-        compact = nextCompact;
-        setAttempt(value => value + 1);
-      }
-    });
+    if (!container) { setWidgetSize(null); return; }
+    const measure = () => {
+      if (container.clientWidth > 0) setWidgetSize(container.clientWidth < 300 ? 'compact' : 'normal');
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
     observer.observe(container);
     return () => observer.disconnect();
   }, [container]);
 
   useEffect(() => {
-    if (!container) return;
+    if (!container || !widgetSize) return;
     let cancelled = false;
     let api: TurnstileApi | undefined;
     let widgetId: string | undefined;
@@ -88,7 +86,7 @@ export function useTurnstile() {
       api = turnstile;
       widgetId = turnstile.render(container, {
         sitekey: siteKey,
-        size: container.clientWidth < 300 ? 'compact' : 'normal',
+        size: widgetSize,
         appearance: 'always',
         execution: 'render',
         theme: document.documentElement.dataset.theme === 'midnight' ? 'dark' : 'light',
@@ -124,7 +122,7 @@ export function useTurnstile() {
       if (api && widgetId !== undefined) api.remove(widgetId);
       widgetRef.current = undefined;
     };
-  }, [container, attempt]);
+  }, [container, attempt, widgetSize]);
 
   const getToken = useCallback(async (): Promise<string> => {
     const id = widgetRef.current;
@@ -144,5 +142,5 @@ export function useTurnstile() {
 
   const retry = useCallback(() => setAttempt(value => value + 1), []);
 
-  return { containerRef, getToken, reset, retry, isVerified, error, isUnavailable: error !== null };
+  return { containerRef, widgetSize, getToken, reset, retry, isVerified, error, isUnavailable: error !== null };
 }

@@ -1,14 +1,86 @@
 # Feature notes
 
-## MOBILE-002: Reduced mobile Home and clear registration
+## MOBILE-007: Remove repeated closing copy and restore the complete footer
 
 Date: 2026-12-31 (America/Denver)
 
-Status: Planned; implementation, validation and deployment pending.
+Status: Planned; investigation, implementation, validation and publication pending.
 
-Authorized plan: Implement the user's approved mobile brief: natural unscaled sections; logo/menu-only header with secondary controls in the menu; headline, one concise introduction sentence, free note and one event CTA; a text-first list of the next three distinct events/classes with date/time, venue and registration links, no large mobile artwork or repeated introductory preview; programme names with expandable details, omitting mobile thumbnails/numbers/descriptions before expansion; essential registration fields first with phone/message/update choices tucked away and verification followed by one full-width action; supporting introduction, volunteer and FAQ information lower on the page or expandable. Compact the first-visit cookie presentation while preserving all choices. Preserve desktop viewport behavior, 3:2 artwork, four-card carousel, text/layout and existing public/backend features except narrowly necessary shared registration improvements. Preserve white full-perimeter event/class outlines, subtle neutral shadows and type differentiation; add no decorative lines or accent borders.
+Plan: Remove the redundant mobile Rooted in community closing section now that section 1 has fuller introductory copy. Investigate missing footer copyright/secondary navigation and restore all existing footer links/copyright on phones. Preserve desktop introduction/content and footer behavior, the compact volunteer footnote, registration and the agreed mobile section order. Use spacing/type/backgrounds without decorative lines; retain existing card outlines/shadows. Check end-of-page visibility and link access at 320/390/430 px in both themes, build/type/lint and live publication together with pending slider/Turnstile corrections. No backend/data/image changes are planned.
 
-Implementation constraints: Keep registration consent, verification, validation, honeypot and API behavior intact. Never hide a required phone field behind a closed mobile disclosure: optional update choices on mobile must be explicitly selected, and field errors must reveal their controls. Maintain full event/programme lists and all period/archive controls through existing standalone pages and expandable mobile controls. Verify real-content first visit, menu, event links, programme/FAQ disclosures, form validation/submission with isolated fixtures, verification layout, readability and natural section heights at 320/390/430 px in both themes. Check desktop behavior and resize transitions, run build/type/lint and appropriate existing tests, publish an isolated release with --keep-vars, then verify live UI and existing routes/image storage. Exclude unrelated pending Home/widget edits and record actual results separately.
+Related release entry: RELEASE_NOTES.md, MOBILE-007.
+
+## MOBILE-006: Unclipped Turnstile verification
+
+Date: 2026-12-31 (America/Denver)
+
+Status: Investigation planned; implementation, validation and publication pending.
+
+Investigation and implementation refinement: The current live frame rendered at the documented 300x65 normal and 150x140 compact dimensions during 390->320->430->390 px checks, including the real checkbox state; the supplied clipped screenshot was not reproduced. The integration currently reserves no widget height before loading. Reserve the selected widget size explicitly, measure a visible host before rendering, and provide at least 300 px to the Home phone widget (within the 320 px viewport gutters) so these phones use the shorter normal widget. Retain compact mode for truly narrower hosts. Recheck delayed-load/resize/reset/error states and real frame containment; do not claim a reproduced root cause or human verification completion. Official size reference: https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/widget-configurations/.
+
+Plan: Investigate the user's clipped Cloudflare verification screenshot using real widget/container dimensions and responsive transitions. Correct widget sizing or surrounding layout so the complete verification UI is visible above Register on phones, including after resize. Preserve genuine Turnstile verification/token/reset/retry behavior, accessibility and server-side validation. Verify normal/compact rendering, delayed challenge states, viewport transitions and registration action placement locally/live without submitting a production form or completing/bypassing a challenge. Keep pending section 2/4 in-slider arrow changes and prior approved mobile changes. Record findings, appropriate build/type/lint checks and deployment separately. No database/image or verification-policy changes are planned.
+
+Related release entry: RELEASE_NOTES.md, MOBILE-006.
+
+## MOBILE-005: Upcoming arrows inside the slider
+
+Date: 2026-12-31 (America/Denver)
+
+Status: Planned; implementation, responsive validation and publication pending.
+
+Scope update before completion: The user also requested the same arrow placement in section 4. Apply it consistently to both Home mobile sliders (Upcoming and the full browser), while retaining desktop and standalone Events layout. Verify both sliders and every type/date-filter reset, with no bottom control rows and no overlap with card content/actions.
+
+Plan: Move section 2's mobile Previous/Next controls into the slider, over the left/right sides of its artwork, and remove the separate bottom controls row. Keep the slide count available to screen readers without consuming a visible row. Preserve swipe/keyboard navigation, disabled arrow states, 44 px touch targets, card text/Register links, real 3:2 artwork and approved white outlines/shadows. Scope the presentation to mobile Upcoming; keep desktop and section 4 controls unchanged. Check placement, forward/back/swipe/keyboard behavior and card links at 320/390/430 px in both themes; build/type/lint, publish with settings preserved and verify live. No backend/data/image changes are planned.
+
+Related release entry: RELEASE_NOTES.md, MOBILE-005.
+
+## MOBILE-004: Volunteering as a small section-1 footnote
+
+Date: 2026-12-31 (America/Denver)
+
+Status: Deployed and live browser verification passed. Source remains uncommitted/unpushed.
+
+Plan recorded before implementation: Reduce mobile volunteering to roughly one-third of the oversized card, remove its filled background/large padding, shorten its copy, use a 14 px heading and 13 px supporting/link text, and align Get involved alongside it with a usable touch target. Preserve desktop presentation, programme selection, natural scrolling and the expanded introduction/no CTA from MOBILE-003. Build, inspect responsive layouts, publish with runtime settings preserved and verify live. No backend/data/image changes were planned.
+
+Implemented and verified: Volunteering now reads as a quiet two-column footnote, with Share your time and skills beside Get involved. It measures 56 px high at 320/390/430 px in both themes, down from about 193 px at 320 and 168 px at 390/430 (29-33% of its former height). The background is transparent, heading 14 px, body/link 13 px and link touch target 44 px. Get involved still selects Volunteer opportunities in registration. The fuller mobile introduction and removed Upcoming CTA remain intact. Build, type checking, lint (zero warnings/errors), whitespace and local/live responsive checks passed with no overflow or page errors. Candidate-vs-live desktop dimensions/fit scales matched at three sizes in both themes before publication. First-visit phone screenshots were visually reviewed.
+
+Deployed with --keep-vars as Worker version 45252d59-9821-4d37-82e8-299a0a1f591f. Live mobile-D4qm_HSj.css matches the release bytes; existing desktop index/compact styles remain byte-identical. Home, Events and health respond successfully. D1/R2 bindings, domains, runtime variables and schedule were preserved. No migration, production form submission, data/image mutation or email was performed. No implementation work remains; physical-device checks remain separate. Refresh an open page for the change.
+
+Related release entry: RELEASE_NOTES.md, MOBILE-004.
+
+## MOBILE-003: Fuller introduction without a repeated Upcoming action
+
+Date: 2026-12-31 (America/Denver)
+
+Status: Deployed; live result also verified in the subsequent MOBILE-004 release. Source remains uncommitted/unpushed.
+
+Plan recorded before implementation: Add one short phone-only paragraph explaining the community's Bhagavad Gita, devotional music and Datta Kriya Yoga practices and learning at one's own pace. Remove the View upcoming events button/unused styles because Upcoming follows in section 2. Retain headline, free note, volunteering, natural readable layout and desktop presentation. Build/check responsive layouts, publish with settings preserved and verify live. No backend, data, image or registration changes were planned.
+
+Outcome: Added the introductory paragraph and removed the CTA plus its unused CSS. Build/type/lint/whitespace and local/live browser checks at 320/390/430 px in both themes passed. Both phone paragraphs remain 16 px, with the free note, no duplicate CTA, unchanged section order/classes default and no overflow/page errors. Desktop measurements matched live at three sizes in both themes. Visually reviewed the phone layout.
+
+Initially published with --keep-vars as Worker version c5858da3-1e24-40f2-9e1e-961d65f07c8a; retained and live-verified under MOBILE-004 version 45252d59-9821-4d37-82e8-299a0a1f591f. Existing desktop styles and runtime bindings/settings are preserved. No migration, production submission or data/image change was performed. No implementation work remains.
+
+Related release entry: RELEASE_NOTES.md, MOBILE-003.
+
+## MOBILE-002: Readable mobile Home and aligned event controls
+
+Date: 2026-12-31 (America/Denver)
+
+Status: Deployed and live browser verification passed. Source changes remain uncommitted/unpushed.
+
+Plan recorded before implementation: Apply the user's eight mobile actions: natural section scrolling, a short introduction, single-column registration, compact event controls, readable text/touch sizes, compact cookies, simpler programme summaries, and account/theme controls inside the menu. Preserve desktop behavior, 3:2 artwork, white full-perimeter card outlines and neutral shadows, registration/consent/verification semantics, and existing data/images. Validate locally and live, then publish with runtime settings preserved. The user's subsequent section-order and logo decisions superseded the earlier text-first/hidden-phone proposal.
+
+Approved mobile composition: Section 1 Introduction and Volunteer with us; section 2 Upcoming, prioritizing events; section 3 Programs; section 4 the full events/classes/announcements browser, defaulting to Classes. Registration/FAQ and longer introduction/values follow. Keep the logo in the mobile menu bar only. The full browser should have one aligned type selector/Filters row before cards; Archive/date range/period/Today belong inside Filters, with slider controls after cards. Hide the repeated category eyebrow/free note in this Home browser while retaining the introductory free note and desktop/standalone Events labels.
+
+Implemented: At widths up to 767 px, the fitter resets zoom to 1 and releases viewport-height constraints, including after resize and disclosure expansion. The hero has one short sentence, the free note and View upcoming events. Volunteering remains in section 1. Section 2 presents up to three distinct upcoming offerings with events first and retains real 3:2 artwork. Section 4 defaults to Classes and supports Events, Announcements and All programmes, with aligned expandable date/archive controls. Programme rows show thumbnail/name/expand control, with full descriptions available on expansion and no mobile numbering. All four registration fields remain visible and stack vertically; verification precedes a full-width Register button. Registration consent, update choices, field validation, honeypot and API payload behavior are preserved. Mobile body/form text is 16 px, metadata is 13-14 px and primary controls are at least 44 px. Cookie choices retain Accept, Reject and Settings in a compact presentation measuring about 119 px in the standard first-visit state. Account/theme controls remain available in the mobile menu. Longer supporting copy is retained lower on the page.
+
+Desktop preservation: The release retains the current live index-DzQ4XtQj.css and compact-home-khvE_Zdb.css byte for byte. The phone-only order and presentation do not change desktop section fitting, composition or four-card layout. Shared theme controls synchronize their labels, and verification retains its responsive compact/normal sizing when its container changes width. Earlier notes about excluding older pending styles do not imply rolling back CSS already live.
+
+Validation: Production build, type checking, source lint (zero warnings/errors), whitespace checks and all 48 existing tests passed. Local and live browser checks passed at 320x700, 390x844, 430x932 and 320x568 in both themes: unscaled sections, agreed section order/default type, real artwork, full white outlines/shadows, readable sizes, no page-width overflow, first-visit cookies, menu/theme/programme links, type/archive/date/carousel controls, anchors, programme/FAQ expansion, native form validation, optional-update payload and expired verification. Synthetic submissions were intercepted in the browser and never reached the production API. No browser page errors were observed. Before publication, candidate-vs-live desktop measurements at 1440x900, 1280x720 and 1798x820 in both themes matched header/logo/headline/introduction/landing dimensions, section heights and fit scales. Phone/desktop resize transitions and standalone Events/Programs were checked. After publication, the real Cloudflare verification frame rendered in compact and normal layouts at 320/390 px above the full-width action, with no overflow or widget error; human challenge completion was not attempted.
+
+Deployment: Worker version b38d75a8-5218-4d74-be8b-e69ac9af1736, published with --keep-vars. Live mobile/index/desktop styles match release bytes; Home, Events, Programs, Calendar, health, Admin and Login return HTTP 200. Existing real R2 artwork loads and image upload still rejects unauthenticated requests. D1/IMAGES bindings, domains, variables and the daily schedule were preserved. No database migration, production form submission, stored-image mutation, DNS change or email was performed.
+
+Remaining: Physical-device checks and human verification completion remain separate from automated browser validation. No implementation work remains for this brief. Reload an already-open page to receive the new assets. Source commit/push is not part of this release.
 
 Related release entry: RELEASE_NOTES.md, MOBILE-002.
 

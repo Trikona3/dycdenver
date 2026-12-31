@@ -45,6 +45,12 @@ export function SiteHeader() {
   const { user, isLoading } = useAuth();
 
   const close = () => setOpen(false);
+  useEffect(() => {
+    if (!open) return;
+    const onEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') close(); };
+    document.addEventListener('keydown', onEscape);
+    return () => document.removeEventListener('keydown', onEscape);
+  }, [open]);
 
   return (
     <header className="site-header">
@@ -73,14 +79,19 @@ export function SiteHeader() {
         type="button"
         aria-label={open ? 'Close menu' : 'Open menu'}
         aria-expanded={open}
+        aria-controls="mobile-navigation"
         onClick={() => setOpen((v) => !v)}
       >
         {open ? <X size={22} /> : <Menu size={22} />}
       </button>
 
       {open && (
-        <nav className="mobile-nav" aria-label="Mobile navigation">
+        <nav className="mobile-nav" id="mobile-navigation" aria-label="Mobile navigation">
           {NAV_LINKS.map(link => link.href === '/programmes' ? <ProgrammesMenu key={link.href} mobile onNavigate={close} /> : <a key={link.href} href={link.href} onClick={close}>{link.label}</a>)}
+          <div className="mobile-menu-settings">
+            {!isLoading && <a className="account-entry" href={user ? '/account' : '/login'} onClick={close}><UserRound size={18} aria-hidden="true" />{user ? 'My events' : 'Sign in'}</a>}
+            <ThemeToggle />
+          </div>
         </nav>
       )}
     </header>

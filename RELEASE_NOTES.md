@@ -1,8 +1,44 @@
 # Release notes
 
-## Unreleased - MOBILE-002: Reduced mobile Home and clear registration
+## Unreleased - MOBILE-007: Complete mobile footer
 
-Planned on 2026-12-31 following user approval: Reduce mobile content/images, use natural unscaled sections, simplify the header/hero, show three text-first upcoming items, simplify programme rows, tuck supporting material and optional registration choices away, stack verification and registration action, and compact cookie presentation. Preserve desktop behavior, existing feature/data/API logic, consent/verification and approved card outlines/shadows. Build, responsive/functional validation and isolated publication are pending. Unrelated Home/widget edits remain excluded.
+Planned on 2026-12-31: Remove the repeated mobile closing Rooted in community copy and restore the complete footer, including copyright and existing links. Preserve desktop content, the compact volunteer footnote and other approved mobile behavior. Investigate the missing footer section, verify the page end and links at phone widths in both themes, then publish alongside pending slider/Turnstile corrections. Validation/publication are pending; no data/backend/image change is planned.
+
+## Unreleased - MOBILE-006: Turnstile display correction
+
+Planned on 2026-12-31: Investigate and fix the clipped Cloudflare verification display reported by the user, including widget dimensions after delayed rendering and viewport changes. Keep full genuine verification above Register, preserve existing token/reset/retry/server validation, and retain pending mobile slider changes. Responsive/real-widget/build validation and publication are pending; no production registration, challenge completion or policy change is planned.
+
+Investigation: Live normal/compact frame dimensions and real checkbox rendering are correct in the reproduced resize sequence; the exact screenshot clipping has not reproduced. Add explicit widget space before load and use a full 300 px normal widget on Home at tested phone widths, preserving compact mode for narrower hosts. Verify delayed loading, resize and genuine frame containment before publication.
+
+## Unreleased - MOBILE-005: Upcoming controls inside the slider
+
+Planned on 2026-12-31: Move mobile section 2 arrows onto the slider artwork and remove the separate bottom controls row, retaining the count for screen readers. Preserve readable card content/actions, 3:2 artwork, white outlines/shadows, swipe/keyboard navigation and usable touch targets. Desktop and section 4 controls remain unchanged. Responsive/functional/build checks, publication and live validation are pending.
+
+User scope update: Apply the same treatment to section 4 as well. Both Home mobile sliders will use in-slider arrows without bottom control rows; desktop/standalone Events layout remains unchanged. Implementation and verification are in progress.
+
+## 2026-12-31 - MOBILE-004: Compact volunteer footnote
+
+Planned before execution: Reduce mobile volunteering to approximately one-third of the oversized card, with smaller readable text, a short sentence and an adjacent Get involved link. Remove its filled background/large padding; retain desktop presentation, programme selection and MOBILE-003's fuller introduction/no CTA.
+
+Deployed and live-verified: The volunteer footnote is 56 px high, down from about 168-193 px (29-33%), with a 14 px heading, 13 px body/link text and a 44 px link target. Get involved still selects Volunteer opportunities. Build/type/lint/whitespace, local/live 320/390/430 px checks in both themes and pre-publication desktop comparisons passed without overflow/page errors. Phone screenshots were reviewed.
+
+Worker version 45252d59-9821-4d37-82e8-299a0a1f591f, published with --keep-vars. Live mobile-D4qm_HSj.css matches release bytes; desktop assets remain unchanged. Home/Events/health and existing runtime bindings/settings are preserved. No migration, production submission or data/image change was performed. Source is uncommitted/unpushed. Refresh open pages to see the footnote. Feature details: FEATURE_NOTES.md, MOBILE-004.
+
+## 2026-12-31 - MOBILE-003: Fuller mobile introduction
+
+Planned before execution: Add a concise paragraph of mobile introductory context and remove View upcoming events, since Upcoming directly follows in section 2. Retain the headline/free note, volunteering, readable sizes, section order and desktop presentation.
+
+Deployed: Added the phone-only community/practices paragraph and removed the CTA/unused styles. Build/type/lint/whitespace and local/live 320/390/430 px checks in both themes passed; text remains 16 px, with no overflow/page errors and unchanged desktop measurements. Initially published with --keep-vars as version c5858da3-1e24-40f2-9e1e-961d65f07c8a; retained and live-verified in MOBILE-004. No backend/data/image/registration change was made. Source is uncommitted/unpushed. Feature details: FEATURE_NOTES.md, MOBILE-003.
+
+## 2026-12-31 - MOBILE-002: Readable mobile Home and aligned controls
+
+Planned before execution: Implement natural mobile scrolling, simpler introduction/programme rows/header/cookies, readable text and touch controls, stacked registration, and compact event controls while preserving desktop behavior, artwork, consent/API semantics and card outlines/shadows. The user refined the mobile order to Introduction + Volunteer, Upcoming, Programs, then the full browser defaulting to Classes; approved keeping the menu-bar logo only; and requested removal of the control clutter shown in the screenshot.
+
+Deployed: Mobile sections no longer shrink. Upcoming prioritizes events, while the full browser opens on Classes with one aligned type selector/Filters row. Archive, range, dates and Today expand inside Filters; card navigation follows the cards. The repeated Home-browser category/free labels are removed on phones. Programme summaries retain thumbnail/name/expand control; registration fields and verification/action stack. Body/form text is 16 px, metadata 13-14 px, primary targets at least 44 px, and first-visit cookie choices occupy about 119 px while retaining all choices. Sign-in/theme controls are in the menu; the repeated introductory logo is hidden on mobile. Desktop composition/fitting and existing 3:2 artwork, white outlines and neutral shadows are preserved.
+
+Verified: Build/type/source-lint, whitespace checks and all 48 existing tests passed. Local and live browser checks passed at 320/390/430 px in both themes, also 320x568, including agreed section order, classes default, readable text, actual artwork, cookies/menu/theme, disclosures, filters/date/carousel, registration validation and intercepted synthetic submissions; no production submission was sent. No page errors/width overflow were observed. Desktop measurements and fit scales matched the live site at three sizes in both themes before publication. Real Cloudflare verification renders compact/normal at 320/390 px above the full-width action without overflow; human challenge completion was not attempted.
+
+Published with --keep-vars as Worker version b38d75a8-5218-4d74-be8b-e69ac9af1736. Live mobile-rYKla_Nv.css and retained desktop styles match release bytes. Public/Admin/Login/health routes, existing R2 artwork and protected uploads are verified. D1/R2 bindings, runtime settings, domains and schedule are preserved; no migration, data/image mutation, DNS change or email was performed. Physical-device checks remain separate. Source is uncommitted/unpushed; reload open pages for the new assets. Feature details: FEATURE_NOTES.md, MOBILE-002.
 
 ## Proposed only - MOBILE-001: Mobile Home usability improvements
 

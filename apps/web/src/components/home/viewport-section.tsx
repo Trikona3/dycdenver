@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 
-/** Fit presentation only: the original children, state and controls stay intact. */
+/** Desktop sections fit the viewport; phones retain natural, readable content. */
 export function ViewportSection({ children, className = '' }: { children: ReactNode; className?: string }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -9,7 +9,7 @@ export function ViewportSection({ children, className = '' }: { children: ReactN
     const frame = frameRef.current;
     const content = contentRef.current;
     if (!frame || !content) return;
-    frame.dataset.homeFit = 'true';
+    const mobile = window.matchMedia('(max-width: 767px)');
     let animation = 0;
     let fitting = false;
     let disposed = false;
@@ -23,6 +23,15 @@ export function ViewportSection({ children, className = '' }: { children: ReactN
       if (fitting) return;
       fitting = true;
       setScale(1);
+      if (mobile.matches) {
+        delete frame.dataset.homeFit;
+        const bounds = content.getBoundingClientRect();
+        fittedWidth = bounds.width;
+        fittedHeight = bounds.height;
+        fitting = false;
+        return;
+      }
+      frame.dataset.homeFit = 'true';
       const maximum = Number.parseFloat(getComputedStyle(frame).maxHeight);
       const available = Number.isFinite(maximum) ? maximum : frame.clientHeight;
       if (content.getBoundingClientRect().height > available) {
@@ -53,6 +62,7 @@ export function ViewportSection({ children, className = '' }: { children: ReactN
     const header = document.querySelector('.site-header');
     if (header) resize.observe(header);
     window.addEventListener('resize', schedule);
+    mobile.addEventListener('change', schedule);
     const contentResize = new ResizeObserver(() => {
       const bounds = content.getBoundingClientRect();
       if (Math.abs(bounds.width - fittedWidth) > 0.5 || Math.abs(bounds.height - fittedHeight) > 0.5) schedule();
@@ -68,6 +78,7 @@ export function ViewportSection({ children, className = '' }: { children: ReactN
       cancelAnimationFrame(animation);
       resize.disconnect();
       window.removeEventListener('resize', schedule);
+      mobile.removeEventListener('change', schedule);
       contentResize.disconnect();
       mutations.disconnect();
       content.removeEventListener('load', schedule, true);
