@@ -161,3 +161,56 @@ Plan: Strengthen the shared full-perimeter event/class card outline with a thin 
 CF-006 validation: Shared event/class cards now have a 1px white border at 70% opacity and a soft neutral-grey shadow. Hover and keyboard focus brighten the whole outline to solid white and strengthen the shadow. The existing 1px border width, corner radius and responsive grid dimensions are retained. Production build and whitespace checks passed. This is a reversible CSS-only presentation change; no new tests or database changes were needed. Ready for local commit and deployment with --keep-vars.
 
 CF-006 deployed: Source commit 0bf5ecf deployed with --keep-vars as Worker version 5ee20438-7c60-42a2-a43d-de1037a696b0. Home and Events return 200 and reference index-CzuDQKkm.css. Direct inspection confirms the published full white border (#ffffffb3), grey shadow (#78809138), and solid-white hover/focus border with stronger shadow. Existing border width and grid rules are preserved. No application logic, schedule or data changed. Notes updated; source commits remain local.
+
+## HOME-001: Fit home sections to the viewport
+
+Date: 2026-12-30 (America/Denver)
+
+Status: Implemented and verified locally. Unreleased; not committed, pushed or deployed.
+
+### Planned work and corrected scope
+
+- Size Home sections to the available viewport below the measured sticky header; adapt spacing, imagery and card layout to the screen.
+- The initial split/paging proposal was superseded by the user's clarification: keep FAQ and Registration together and preserve original logic. Retain all existing content, filters, event lists, accordions, calendar modes and registration behavior.
+- Fit oversized rendered content proportionally after responsive layout adjustments. Keep native page scrolling between sections, with no inner section scroll area or clipped content.
+- Preserve the approved full white event/class card outlines and subtle neutral shadows; change Home presentation only.
+- Validate desktop, tablet, phone, landscape and expanded states locally. No production deployment is included.
+
+### Actual outcome and validation
+
+- Added a Home-only viewport wrapper that uses the measured header height and stable viewport height. It refits after window/header/content resizing, font/image loading and content mutations, including accordion expansion and form error messages.
+- FAQ and Registration remain children of the same combined section. All original child components and business/data/form logic are unchanged. No paging, truncation or new detail flow was introduced.
+- Responsive Home CSS reduces spacing and image heights and arranges phone event cards horizontally. Fitting expands the available layout width before scaling. White card outlines retain their visible thickness when scaled; neutral shadows remain present. No decorative lines or one-sided accents were added.
+- Anchor offsets account for scaled content and the sticky header. With JavaScript unavailable, sections retain natural document flow rather than overlapping fixed-height frames.
+- Browser checks using an isolated in-memory database with nine synthetic public records (eight upcoming, one archived) passed at 1920x1080, 1440x900, 1366x768, 1024x600, 768x1024, 390x844, 375x667, 320x568, 844x390 and 667x375. All nine Home sections fit vertically without horizontal overflow.
+- Verified programme and FAQ expansion (including all accordions open), calendar Agenda mode, archive switching, registration input/selection, both themes and the registration anchor. No form was submitted. Spam-provider requests were blocked during fixture checks, exercising the existing failure/retry UI without external verification.
+- Standalone Events and Calendar retain their original list/navigation behavior and have no viewport wrappers. Their shared card border/shadow treatment is unchanged. Browser checks reported no application errors.
+- Type checking, lint (zero warnings/errors), production build, whitespace checks and all 11 calendar/recurrence tests passed. Visual inspection covered the phone combined FAQ/registration section and warm-theme registration view.
+
+### Limits and remaining work
+
+- Fitting preserves content by scaling it down when needed. Dense event lists, short landscape viewports and multiple expanded programme details can produce substantially smaller text and controls. It does not guarantee a minimum readable font size while also forcing unlimited content into one viewport.
+- Cookie notices and existing dialogs retain their original overlay behavior. No production data, schedules, forms, DNS or deployment settings were changed.
+- Changes remain local and unreleased; production deployment and live-device review have not been performed.
+
+Related release entry: RELEASE_NOTES.md, HOME-001.
+
+## LOGO-001: Replace non-navigation site logos
+
+Date: 2026-12-30 (America/Denver)
+
+Status: Implemented and verified locally. Unreleased; not committed, pushed or deployed.
+
+Plan: Copy the supplied square gold-on-navy Om Yoga Denver PNG into the site's public assets without changing its artwork. Update the shared full-logo variant used by the Home hero and every page's footer, plus the browser icon, to use this asset. Preserve the main navigation's separate menu logo, its asset bytes and header styling. Correct the full-logo alt text to match the supplied artwork, which has no tagline. Audit rendered logo references, run the production build/type checking/lint, and check representative desktop/mobile pages. Keep unrelated social photography and existing application behavior intact. No deployment is included.
+
+Related release entry: RELEASE_NOTES.md, LOGO-001.
+
+LOGO-001 actual outcome and validation:
+
+- Added the supplied 1254x1254 PNG as om-yoga-denver-logo-gold-navy.png. SHA-256 comparison confirms the published source asset is byte-for-byte identical to the supplied file; its navy background and artwork were retained.
+- The shared full-logo variant now uses it in the Home hero and site-wide footer. The browser icon uses the same PNG. Removed the old tagline from the image's alt text because that text is absent from the supplied artwork.
+- The main navigation retains its menu variant, existing source image, intrinsic dimensions and styling. Before/after SHA-256 comparisons confirm both the menu asset and site-header source are unchanged.
+- Audited all application logo references: no rendered full-logo reference remains to the old main image. Historical unused assets were retained. The unrelated social preview photograph is unchanged.
+- Browser checks passed for Home, Events, Calendar, Login, Signup, Privacy and the Gita programme page: each footer loads the new 1254x1254 image, the icon references it, and navigation retains the original menu image. No application errors were reported. Desktop Home and mobile footer screenshots were visually inspected; the existing Home viewport fit still passes at 390x844.
+- Production build, type checking, lint (zero warnings/errors) and whitespace checks passed. No business logic, database records, layout styles or main navigation changes were made by this logo update.
+- Remaining: local changes are uncommitted and unreleased. No production deployment or live-site verification was performed.

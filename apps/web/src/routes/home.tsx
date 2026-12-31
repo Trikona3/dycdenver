@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Route } from './+types/home';
 import { seo } from '@/lib/seo';
 import { programmes, faqs } from '@/data/programmes';
@@ -15,6 +15,7 @@ import { EventCalendar } from '@/components/events/event-calendar';
 import { EventsPage } from '@/components/events/events-page';
 import { listPublicEvents } from '@/lib/events.server';
 import { distinctClassEvents, getJanuaryGitaParayanamEvents, isPast } from '@/lib/events';
+import { ViewportSection } from '@/components/home/viewport-section';
 
 export async function loader({ request }: Route.LoaderArgs) {
   const now = new Date();
@@ -49,21 +50,31 @@ export function meta({ matches, location }: Route.MetaArgs) {
 
 export default function HomePage({ loaderData }: Route.ComponentProps) {
   const [programme, setProgramme] = useState('Not sure yet');
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const header = document.querySelector('.site-header');
+    if (!header) return;
+    const update = () => mainRef.current?.style.setProperty('--home-header-height', `${header.getBoundingClientRect().height}px`);
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    update();
+    return () => observer.disconnect();
+  }, []);
   return (
-    <main className="home-page">
+    <main className="home-page" ref={mainRef}>
       <GitaParayanamPopup events={loaderData.gitaEvents} />
-      <Hero />
-      <div className="home-section"><Upcoming events={loaderData.upcoming} unavailable={loaderData.scheduleUnavailable} /></div>
-      <div className="home-section"><EventCalendar events={loaderData.events} today={loaderData.today} embedded /></div>
-      <div className="home-section"><EventsPage events={loaderData.events} embedded /></div>
-      <div className="home-section"><Programmes onEnquire={setProgramme} /></div>
-      <div className="home-section"><About /></div>
-      <div className="home-section"><Community onEnquire={setProgramme} /></div>
-      <div className="home-section"><Volunteer /></div>
-      <div className="home-section home-final-row">
+      <ViewportSection><Hero /></ViewportSection>
+      <ViewportSection><Upcoming events={loaderData.upcoming} unavailable={loaderData.scheduleUnavailable} /></ViewportSection>
+      <ViewportSection><EventCalendar events={loaderData.events} today={loaderData.today} embedded /></ViewportSection>
+      <ViewportSection><EventsPage events={loaderData.events} embedded /></ViewportSection>
+      <ViewportSection><Programmes onEnquire={setProgramme} /></ViewportSection>
+      <ViewportSection><About /></ViewportSection>
+      <ViewportSection><Community onEnquire={setProgramme} /></ViewportSection>
+      <ViewportSection><Volunteer /></ViewportSection>
+      <ViewportSection className="home-final-row">
         <Faq />
         <Contact programme={programme} onProgrammeChange={setProgramme} />
-      </div>
+      </ViewportSection>
     </main>
   );
 }

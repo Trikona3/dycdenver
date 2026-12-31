@@ -90,3 +90,19 @@ Planned: Add a thin white outline around the full card and a subtle neutral grey
 CF-006 built: Added a 1px white full-perimeter border and soft grey shadow to shared event/class cards, with brighter hover/focus edges. Existing layout dimensions are preserved. Production build and whitespace checks pass; production deployment is next. Saved this user-approved card treatment in AGENTS.md.
 
 CF-006 deployed: Commit 0bf5ecf, Worker version 5ee20438-7c60-42a2-a43d-de1037a696b0. Verified Home/Events load the new stylesheet and that published CSS contains the full white border, neutral grey shadow and brighter hover/focus state. Build and whitespace checks passed. No database or scheduling changes. Source commits remain local.
+
+## Unreleased - HOME-001: Viewport-fitting home sections
+
+Plan: Fit each Home section below the sticky header through responsive layout and proportional sizing. After the user's clarification, preserve the combined FAQ/Registration section and all original interactions; the initial split/paging proposal was superseded. Preserve full white card outlines and neutral shadows. Validate locally; no deployment is included.
+
+Implemented and verified locally: All nine Home sections now use a viewport-height budget and refit as content or screen dimensions change. Existing filters, full event lists, accordions, calendar views and registration behavior remain intact. Home-only responsive spacing, imagery and phone card layout reduce overflow before proportional fitting. Anchor offsets respect the sticky header. Unscripted pages retain natural content flow.
+
+Validation: Ten desktop/tablet/phone/landscape sizes from 320x568 to 1920x1080 passed with isolated synthetic events. Expanded accordions, calendar Agenda, archive switching, form inputs, both themes and anchor navigation were checked. Standalone Events/Calendar behavior is unchanged. Type checking, lint, production build, whitespace checks and 11 calendar/recurrence tests passed; no form was submitted or production data changed.
+
+Limitation: Dense lists and expanded content scale down, potentially substantially on short screens. The implementation preserves full content rather than guaranteeing a minimum text/control size. Existing notices/dialogs keep their overlay behavior. Unreleased, uncommitted and not deployed. Feature details: FEATURE_NOTES.md, HOME-001.
+
+## Unreleased - LOGO-001: New site logo except main navigation
+
+Planned: Use the user-supplied gold-on-navy logo for the shared full-logo variant (Home and all page footers) and browser icon. Preserve the main navigation menu logo exactly. Use the supplied artwork without editing it, update matching alt text, and verify references, build and representative responsive pages. Implementation/validation pending; not deployed.
+
+LOGO-001 implemented and verified locally: The supplied PNG now appears in the Home hero, every page's shared footer and the browser icon. The full-logo alt text matches the new artwork. File hashes confirm the source image was copied exactly and the main navigation image/header source were unchanged. Seven representative routes, desktop/mobile rendering and Home viewport fit passed browser checks with no application errors. Build, type checking, lint and whitespace checks passed. The unrelated social photograph and existing logic/styles remain intact. Uncommitted, unreleased and not deployed. Feature details: FEATURE_NOTES.md, LOGO-001.
