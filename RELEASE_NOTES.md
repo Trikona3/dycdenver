@@ -91,18 +91,36 @@ CF-006 built: Added a 1px white full-perimeter border and soft grey shadow to sh
 
 CF-006 deployed: Commit 0bf5ecf, Worker version 5ee20438-7c60-42a2-a43d-de1037a696b0. Verified Home/Events load the new stylesheet and that published CSS contains the full white border, neutral grey shadow and brighter hover/focus state. Build and whitespace checks passed. No database or scheduling changes. Source commits remain local.
 
-## Unreleased - HOME-001: Viewport-fitting home sections
+## 2026-12-30 - HOME-001: Viewport-fitting home sections
 
-Plan: Fit each Home section below the sticky header through responsive layout and proportional sizing. After the user's clarification, preserve the combined FAQ/Registration section and all original interactions; the initial split/paging proposal was superseded. Preserve full white card outlines and neutral shadows. Validate locally; no deployment is included.
+Plan: Fit each Home section below the sticky header through responsive layout and proportional sizing. Preserve the combined FAQ/Registration section and original interactions; the initial split/paging proposal was superseded. Preserve full white card outlines and neutral shadows. Initial work was validated locally; publication was added after the user reported that production still showed the earlier overflowing layout.
 
-Implemented and verified locally: All nine Home sections now use a viewport-height budget and refit as content or screen dimensions change. Existing filters, full event lists, accordions, calendar views and registration behavior remain intact. Home-only responsive spacing, imagery and phone card layout reduce overflow before proportional fitting. Anchor offsets respect the sticky header. Unscripted pages retain natural content flow.
+Implemented: All nine Home sections use a viewport-height budget and refit as screen/content dimensions change. Existing filters, full event lists, accordions, calendar views and registration behavior remain intact. Home-only spacing, imagery and card layouts reduce overflow before proportional fitting. Anchors respect the sticky header; unscripted pages retain natural flow.
 
-Validation: Ten desktop/tablet/phone/landscape sizes from 320x568 to 1920x1080 passed with isolated synthetic events. Expanded accordions, calendar Agenda, archive switching, form inputs, both themes and anchor navigation were checked. Standalone Events/Calendar behavior is unchanged. Type checking, lint, production build, whitespace checks and 11 calendar/recurrence tests passed; no form was submitted or production data changed.
+Deployed: Worker version 1c1a81dd-70b9-4591-ab84-644462679dc1, using --keep-vars. Source is present in commit 5093055. Both website domains serve the new wrappers and compact-home-BVOR1Map.css and return HTTP 200 for Home and health. No remote database migration or production record edits were performed.
 
-Limitation: Dense lists and expanded content scale down, potentially substantially on short screens. The implementation preserves full content rather than guaranteeing a minimum text/control size. Existing notices/dialogs keep their overlay behavior. Unreleased, uncommitted and not deployed. Feature details: FEATURE_NOTES.md, HOME-001.
+Verified: All nine sections fit in live Chromium with real event data at six viewport sizes from 320x568 through desktop and landscape. Programme/FAQ expansion and calendar Agenda also fit, with no application errors. Local validation covered ten sizes, both themes, form inputs, anchor navigation, standalone Events/Calendar, build, type checking, lint, whitespace and 11 calendar/recurrence tests. No form was submitted.
 
-## Unreleased - LOGO-001: New site logo except main navigation
+Limit: Dense lists and expanded content can become substantially smaller on short screens. Existing dialogs/notices keep their overlay behavior. Reload an already-open page to receive the deployed assets. Physical-device checks remain separate. Feature details: FEATURE_NOTES.md, HOME-001.
 
-Planned: Use the user-supplied gold-on-navy logo for the shared full-logo variant (Home and all page footers) and browser icon. Preserve the main navigation menu logo exactly. Use the supplied artwork without editing it, update matching alt text, and verify references, build and representative responsive pages. Implementation/validation pending; not deployed.
+## 2026-12-30 - LOGO-001: New site logo except main navigation
 
-LOGO-001 implemented and verified locally: The supplied PNG now appears in the Home hero, every page's shared footer and the browser icon. The full-logo alt text matches the new artwork. File hashes confirm the source image was copied exactly and the main navigation image/header source were unchanged. Seven representative routes, desktop/mobile rendering and Home viewport fit passed browser checks with no application errors. Build, type checking, lint and whitespace checks passed. The unrelated social photograph and existing logic/styles remain intact. Uncommitted, unreleased and not deployed. Feature details: FEATURE_NOTES.md, LOGO-001.
+Plan: Replace non-navigation logos with the supplied gold-on-navy PNG, preserving its artwork and the main navigation image. Verify references and responsive rendering before publication.
+
+Deployed with HOME-001 as Worker version 1c1a81dd-70b9-4591-ab84-644462679dc1 (source commit 5093055). Home, every shared footer and the browser icon now reference the supplied PNG. Both domains serve an image byte-for-byte identical to the supplied file. The main navigation still uses the original menu logo; image/header file hashes were unchanged during implementation.
+
+Seven representative routes and desktop/mobile rendering passed local browser checks; current live logo/navigation references and asset bytes are verified. Build, type checking, lint and whitespace checks passed. The unrelated social photograph and application logic remain intact. No database/schema/DNS changes or form submissions were performed. Feature details: FEATURE_NOTES.md, LOGO-001.
+
+## 2026-12-30 - LOGO-002: Transparent main logo
+
+Planned: Remove the navy background from the new logo while retaining the gold artwork and exact name. Use a transparent PNG for non-navigation site logos and the browser icon, preserving the main navigation image. Validate alpha and both themes, build, deploy with existing variables preserved and verify live rendering. This plan is completed; deployment results follow.
+
+LOGO-002 deployed: Replaced active non-navigation logos and the browser icon with a genuine transparent RGBA PNG, retaining the gold artwork and exact name. The navigation image/header remain unchanged. Built-in imagegen performed the background extraction; asset and prompt are recorded in FEATURE_NOTES.md. Build, type checking, lint, alpha inspection and light/dark visual checks passed. Worker version: 3ab4f4e2-5b93-419f-b0b5-f0024a80c9b9, deployed with --keep-vars and no remote migrations. Both domains serve the correct image bytes; live theme/logo/alpha/Home-fit checks passed. No database, schema, schedule, DNS or logic changes. Source changes remain local and uncommitted. Reload an already-open page to receive the new references.
+
+## Pending - HOME-002: Consolidated Home layout
+
+Planned: Combine introduction/about copy with a right-hand upcoming-card slider and volunteer inset (75%/25%); remove the Home calendar and separate children section. Keep Events unchanged. Simplify the Programmes heading and registration layout, remove section numbers/redundant CTAs, place a smaller Register button beside Cloudflare verification, and reduce empty section spacing. Preserve existing filters, accordions, consent, submission logic and card outlines. Responsive/interaction validation, build and deployment pending.
+
+## Pending - HOME-003: All programs page and menu
+
+Planned: Add a standalone /programmes page sharing the Home programme filters and accordions. Include All programs plus all programme detail links in desktop/mobile navigation; remove Individuals, FAQ and Join Us. Preserve the menu logo, connect listing/back/footer/sitemap links and check programme-specific Home registration. Validation and deployment pending alongside HOME-002.

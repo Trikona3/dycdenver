@@ -1,15 +1,14 @@
 import { ArrowUpRight } from 'lucide-react';
 
-export function Volunteer() {
+export function Volunteer({ onEnquire }: { onEnquire: (programme: string) => void }) {
   return (
-    <section id="volunteer" className="volunteer section-rail" aria-labelledby="volunteer-heading">
+    <section id="volunteer" className="landing-volunteer" aria-labelledby="volunteer-heading">
       <div>
-        <span className="eyebrow">BE PART OF THE COMMUNITY</span>
-        <h2 id="volunteer-heading">Contribute as a Volunteer</h2>
+        <h2 id="volunteer-heading">Volunteer with us</h2>
         <p>Share your time and skills to help our programs and community grow.</p>
       </div>
-      <a className="button button-dark" href="/?programme=Volunteer%20opportunities#connect">
-        Register your interest <ArrowUpRight size={17} />
+      <a className="text-link" href="#connect" onClick={() => onEnquire('Volunteer opportunities')}>
+        Get involved <ArrowUpRight size={16} />
       </a>
     </section>
   );

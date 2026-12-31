@@ -237,7 +237,7 @@
    Native page scrolling still moves between sections; no nested scroll regions. */
 .home-page { --home-header-height: 80px; --home-screen-height: calc(100svh - var(--home-header-height)); }
 .home-page .home-viewport { display: grid; align-items: center; }
-.home-page .home-viewport[data-home-fit] { height: var(--home-screen-height); }
+.home-page .home-viewport[data-home-fit] { height: auto; max-height: var(--home-screen-height); }
 .home-page .home-viewport-content { width: 100%; min-width: 0; }
 .home-page .home-viewport-content > section { width: 100%; }
 .home-page .home-viewport-content > .section-rail, .home-page .home-viewport-content > .hero,
@@ -318,4 +318,112 @@ html:has(.home-page) { scroll-padding-top: 0; }
   .home-page .home-calendar .calendar-layout { grid-template-columns: minmax(0, 1fr) minmax(180px, .65fr); }
   .home-page .home-calendar .calendar-day { flex-direction: row; align-items: center; justify-content: center; }
   .home-page .home-final-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+/* Consolidated Home: content-sized sections, one introductory sidebar. */
+.home-page .home-viewport { align-items: start; }
+.home-page .home-viewport .section-rail { padding-top: 18px; padding-bottom: 18px; }
+.home-page .home-landing { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); align-items: start; gap: clamp(24px, 4vw, 52px); }
+.home-page .landing-introduction { min-width: 0; padding: 8px 0 0; }
+.home-page .landing-brand { display: flex; align-items: center; gap: 18px; margin-bottom: 16px; }
+.home-page .landing-logo { width: clamp(90px, 10vw, 130px); height: auto; flex-shrink: 0; }
+.home-page .landing-introduction #hero-title { font-size: clamp(30px, 3.2vw, 44px); line-height: 1.12; white-space: normal; text-align: left; }
+.home-page .landing-description { max-width: 560px; color: var(--chalk); font-size: 17px; line-height: 1.5; margin-bottom: 18px; }
+.home-page .landing-copy { display: grid; gap: 14px; max-width: 610px; margin-bottom: 16px; color: var(--subtle); font-size: 16px; line-height: 1.7; }
+.home-page .landing-values { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 20px; font-size: 12px; color: var(--subtle); }
+.home-page .landing-aside { display: grid; grid-template-rows: 3fr 1fr; min-height: min(700px, calc(var(--home-screen-height) - 36px)); gap: 12px; min-width: 0; }
+.home-page .landing-upcoming { display: flex; flex-direction: column; min-width: 0; padding: 12px; background: var(--panel); border-radius: 10px; }
+.home-page .landing-upcoming .upcoming-heading { align-items: center; margin: 0 0 10px; gap: 8px; }
+.home-page .landing-upcoming h2 { margin: 0; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: -.025em; }
+.home-page .upcoming-controls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.home-page .upcoming-controls button { display: grid; place-items: center; width: 32px; min-height: 36px; border: 0; border-radius: 6px; background: transparent; color: var(--chalk); }
+.home-page .upcoming-controls button:hover { background: rgb(var(--chalk-rgb) / .08); }
+.home-page .upcoming-controls button:disabled { cursor: default; opacity: .35; }
+.home-page .upcoming-controls span { font-size: 11px; color: var(--subtle); min-width: 27px; text-align: center; }
+.home-page .upcoming-slide { display: flex; flex: 1; min-width: 0; }
+.home-page .upcoming-slide .event-card { width: 100%; }
+.home-page .upcoming-slide .event-card-image { height: clamp(90px, 14svh, 140px); flex-shrink: 0; }
+.home-page .upcoming-slide .event-card-body { padding: 12px; gap: 8px; }
+.home-page .upcoming-slide .event-card-body h3 { font-size: 22px; line-height: 1.2; }
+.home-page .upcoming-slide .event-card-body > p { font-size: 14px !important; line-height: 1.5 !important; }
+.home-page .upcoming-slide .event-meta { font-size: 13px; gap: 5px; }
+.home-page .upcoming-slide .event-card-actions .button { min-height: 40px; padding: 8px 12px; }
+.home-page .landing-volunteer { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 8px; padding: 14px 16px; border-radius: 10px; background: rgb(var(--clay-rgb) / .08); }
+.home-page .landing-volunteer h2 { margin: 0 0 6px; font-size: 25px; line-height: 1.15; }
+.home-page .landing-volunteer p { font-size: 14px; line-height: 1.5; color: var(--subtle); }
+.home-page .landing-volunteer .text-link { padding: 4px 0; min-height: 32px; font-size: 13px; gap: 10px; }
+.home-page .programmes .section-heading { align-items: flex-start; margin-bottom: 14px; }
+.home-page .programmes .section-heading h2 { margin: 0; font-size: 32px; }
+.home-page .programmes .programme-filters { justify-content: flex-start; }
+.home-page .home-final-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 36px; padding: 18px 40px; align-items: start; }
+.home-page .home-final-row > .faq, .home-page .home-final-row > .contact { padding: 0; }
+.home-page .home-final-row .faq > h2, .home-page .registration-section .home-heading { margin: 0 0 12px; font-size: 30px; }
+.home-page .registration-section .contact-form-wrap { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.home-page .registration-section form { gap: 12px; }
+.home-page .registration-section .form-pair { gap: 14px; }
+.home-page .registration-section .form-detail-link { font-size: 12px; }
+.home-page .registration-section .consent-label { font-size: 12px; line-height: 1.5; }
+.home-page .registration-section .registration-updates { padding-top: 0; }
+.home-page .registration-section .registration-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; }
+.home-page .registration-actions .spam-check { min-width: 0; }
+.home-page .registration-section .registration-actions .submit-button { width: auto; justify-self: end; min-height: 40px; padding: 9px 20px; border-radius: 6px; font-size: 14px; gap: 0; }
+.home-page .registration-parent-note { font-size: 10px; }
+@media (max-width: 1000px) and (min-width: 768px) {
+  .home-page .home-landing { grid-template-columns: minmax(0, 1.2fr) minmax(300px, 1fr); gap: 24px; }
+  .home-page .landing-brand { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .home-page .landing-logo { width: 100px; }
+  .home-page .home-final-row { gap: 24px; padding-left: 32px; padding-right: 32px; }
+}
+@media (max-width: 767px) {
+  .home-page .home-viewport .section-rail { padding-top: 14px; padding-bottom: 14px; }
+  .home-page .home-landing { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .home-page .landing-introduction { padding-top: 0; }
+  .home-page .landing-brand { gap: 10px; margin-bottom: 10px; }
+  .home-page .landing-logo { width: 76px; }
+  .home-page .landing-introduction #hero-title { font-size: 30px; }
+  .home-page .landing-description { font-size: 14px; line-height: 1.45; margin-bottom: 10px; }
+  .home-page .landing-copy { font-size: 14px; line-height: 1.5; gap: 10px; margin-bottom: 10px; }
+  .home-page .landing-values { font-size: 11px; gap: 6px 14px; margin-top: 10px; }
+  .home-page .landing-aside { min-height: 0; grid-template-rows: 3fr 1fr; gap: 10px; }
+  .home-page .landing-upcoming { padding: 10px; }
+  .home-page .landing-upcoming h2 { font-size: 16px; }
+  .home-page .upcoming-slide .event-card { flex-direction: row; }
+  .home-page .upcoming-slide .event-card-image { height: auto; flex: 0 0 25%; min-width: 0; }
+  .home-page .upcoming-slide .event-card-body { min-width: 0; padding: 10px; gap: 6px; }
+  .home-page .upcoming-slide .event-card-body h3 { font-size: 20px; }
+  .home-page .upcoming-slide .event-card-body > p { font-size: 13px !important; line-height: 1.4 !important; }
+  .home-page .upcoming-slide .event-meta { font-size: 12px; gap: 3px; }
+  .home-page .landing-volunteer { padding: 10px 12px; gap: 4px; }
+  .home-page .landing-volunteer h2 { font-size: 23px; }
+  .home-page .landing-volunteer p { font-size: 13px; line-height: 1.4; }
+  .home-page .programmes .section-heading h2 { font-size: 28px; }
+  .home-page .home-final-row { grid-template-columns: 1fr; padding: 14px 16px; gap: 24px; }
+  .home-page .home-final-row > .faq, .home-page .home-final-row > .contact { padding: 0; }
+  .home-page .registration-section .home-heading, .home-page .home-final-row .faq > h2 { font-size: 28px; }
+  .home-page .registration-section form { gap: 10px; }
+  .home-page .registration-section .form-pair { gap: 10px; }
+  .home-page .registration-actions { gap: 12px; }
+  .home-page .registration-section .registration-actions .submit-button { padding: 9px 16px; }
+}
+
+/* Programme navigation and the full-size listing share the existing content. */
+.programmes-nav { position: relative; }
+.programmes-nav-heading { display: flex; align-items: center; gap: 4px; }
+.programmes-nav-heading button { display: grid; place-items: center; width: 30px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--subtle); }
+.programmes-nav-heading button:hover { background: var(--panel); color: var(--chalk); }
+.programmes-nav-heading button[aria-expanded='true'] svg { transform: rotate(180deg); }
+.programmes-nav-links { position: absolute; top: calc(100% + 8px); left: -12px; z-index: 40; display: grid; width: 290px; gap: 3px; padding: 10px; border-radius: 10px; background: var(--charcoal); box-shadow: 0 8px 28px rgb(0 0 0 / .18); }
+.desktop-nav .programmes-nav-links a { padding: 11px 12px; border-radius: 6px; font-size: 14px; }
+.programmes-nav-links a:hover { background: var(--panel); }
+.programmes-nav-mobile .programmes-nav-heading { justify-content: space-between; }
+.programmes-nav-mobile .programmes-nav-heading > a { flex: 1; }
+.programmes-nav-mobile .programmes-nav-links { position: static; width: 100%; padding: 0 0 8px 14px; background: transparent; box-shadow: none; }
+.mobile-nav .programmes-nav-links a { padding: 10px 0; font-size: 14px; color: var(--subtle); }
+.mobile-nav { max-height: calc(100dvh - 72px); overflow-y: auto; }
+.programmes-directory .programmes { padding-top: 28px; padding-bottom: 40px; }
+.programmes-directory .section-heading { display: block; text-align: left; margin-bottom: 20px; }
+.programmes-directory .page-title { margin: 0; }
+.programmes-directory .programme-filters { justify-content: flex-start; }
+@media (max-width: 767px) {
+  .programmes-directory .programmes { padding-top: 20px; padding-bottom: 28px; }
 }

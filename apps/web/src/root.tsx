@@ -18,7 +18,7 @@ import { CookieBannerProvider } from '@/components/cookie-banner';
 export const links: Route.LinksFunction = () => [
 	{ rel: 'stylesheet', href: stylesheet, precedence: 'default' },
 	{ rel: 'stylesheet', href: compactHomeStylesheet, precedence: 'default' },
-	{ rel: 'icon', href: '/om-yoga-denver-logo-gold-navy.png', type: 'image/png', sizes: '1254x1254' },
+	{ rel: 'icon', href: '/om-yoga-denver-logo-gold-transparent.png', type: 'image/png', sizes: '1254x1254' },
 	{ rel: 'preconnect', href: 'https://fonts.googleapis.com' },
 	{
 		rel: 'preconnect',

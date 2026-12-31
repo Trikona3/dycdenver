@@ -11,7 +11,7 @@ export function SiteFooter() {
         </a>
         <p>A practice to make your own.<br />A community to grow with.<br /><span className="free-note">All programs and events are free.</span></p>
         <nav aria-label="Footer navigation">
-          <a href="/#programmes">Explore programmes <ArrowUpRight size={14} /></a>
+          <a href="/programmes">Explore programmes <ArrowUpRight size={14} /></a>
           <a href="/#connect">Register for details <ArrowUpRight size={14} /></a>
         </nav>
       </div>

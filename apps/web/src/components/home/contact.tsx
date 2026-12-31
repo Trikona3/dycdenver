@@ -33,7 +33,7 @@ export function Contact({ programme, onProgrammeChange }: { programme: string; o
   return (
     <section id="connect" className="contact registration-section section-rail" aria-labelledby="register-heading">
       <div className="contact-form-wrap">
-        <h2 id="register-heading" className="home-heading">Register for details</h2>
+        <h2 id="register-heading" className="home-heading">Register your interest</h2>
         {form.isSuccess ? (
           <div className="form-success" role="status">
             <CheckCircle2 size={32} strokeWidth={1.5} />
@@ -73,7 +73,7 @@ export function Contact({ programme, onProgrammeChange }: { programme: string; o
               </label>
             </div>
             <DetailSheet title="Your message" trigger={
-              <button type="button" className="form-detail-link">{message ? 'Edit your message' : 'Add a message (optional)'}</button>
+              <button type="button" className="form-detail-link">{message ? 'Edit message' : 'Add a message'}</button>
             }>
               <label className="sheet-field">What would you like to know?
                 <textarea value={message} onChange={event => setMessage(event.target.value)} rows={4} maxLength={5000} />
@@ -86,10 +86,10 @@ export function Contact({ programme, onProgrammeChange }: { programme: string; o
               <span>{REGISTRATION_CONSENT.request} <a href="/privacy#registration">Privacy</a></span>
             </label>
             <fieldset className="registration-updates">
-              <legend>Event updates <span className="updates-optional">(optional)</span></legend>
+              <legend>Updates <span className="updates-optional">(optional)</span></legend>
               <div className="update-choices">
-                <label><input name="emailUpdates" type="checkbox" value="true" checked={emailUpdates} onChange={event => setEmailUpdates(event.target.checked)} aria-label={REGISTRATION_CONSENT.emailUpdates} /><span>Email updates</span></label>
-                <label><input name="smsUpdates" type="checkbox" value="true" checked={smsUpdates} onChange={event => setSmsUpdates(event.target.checked)} aria-label={REGISTRATION_CONSENT.smsUpdates} /><span>Text updates</span></label>
+                <label><input name="emailUpdates" type="checkbox" value="true" checked={emailUpdates} onChange={event => setEmailUpdates(event.target.checked)} aria-label={REGISTRATION_CONSENT.emailUpdates} /><span>Email</span></label>
+                <label><input name="smsUpdates" type="checkbox" value="true" checked={smsUpdates} onChange={event => setSmsUpdates(event.target.checked)} aria-label={REGISTRATION_CONSENT.smsUpdates} /><span>Text</span></label>
                 <DetailSheet title="About event updates" trigger={<button type="button" className="form-detail-link">Details</button>}>
                   <p>{REGISTRATION_CONSENT.emailUpdates}</p>
                   <p>{REGISTRATION_CONSENT.smsUpdates}</p>
@@ -102,10 +102,12 @@ export function Contact({ programme, onProgrammeChange }: { programme: string; o
               {form.errorStatus === 429 ? 'Too many requests. Please wait a few minutes and try again.'
                 : 'Your registration could not be sent. Please check your details and connection, then try again.'}
             </p>}
-            <SpamCheck verification={form.turnstile} />
-            <button className="button button-light submit-button" disabled={form.isSubmitting || !form.turnstile.isVerified} type="submit">
-              {form.isSubmitting ? 'Registering…' : 'Register for details'}<ArrowUpRight size={18} />
-            </button>
+            <div className="registration-actions">
+              <SpamCheck verification={form.turnstile} />
+              <button className="button button-light submit-button" disabled={form.isSubmitting || !form.turnstile.isVerified} type="submit">
+                {form.isSubmitting ? 'Sending…' : 'Register'}
+              </button>
+            </div>
             <p className="registration-parent-note">For adults and parents or guardians. Please use your own contact details.</p>
           </form>
         )}

@@ -4,7 +4,7 @@ import { Calendar, Clock, MapPin, ArrowRight, Repeat2 } from 'lucide-react';
 import type { EventItem } from '@/lib/events';
 import { distinctClassEvents, formatEventDate, formatEventTime, isJanuaryGitaParayanamEvent, isPast } from '@/lib/events';
 
-function EventCard({ event, archived }: { event: EventItem; archived: boolean }) {
+export function EventCard({ event, archived }: { event: EventItem; archived: boolean }) {
   const imageUrl = event.imageUrl || (isJanuaryGitaParayanamEvent(event) ? '/gita-parayanam-krishna-arjuna.svg' : '');
 
   return (

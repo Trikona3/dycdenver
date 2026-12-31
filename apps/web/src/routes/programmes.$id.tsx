@@ -28,7 +28,7 @@ export default function ProgrammePage({ loaderData }: Route.ComponentProps) {
   const registerPath = `/?programme=${encodeURIComponent(programme.title)}#connect`;
   return (
     <main className="section-rail programme-page">
-      <a className="back-link" href="/#programmes"><ArrowLeft size={16} /> All programs</a>
+      <a className="back-link" href="/programmes"><ArrowLeft size={16} /> All programs</a>
       <header className="programme-page-head">
         <span className="eyebrow">{programme.category}</span>
         <h1 className="page-title">{programme.title}</h1>

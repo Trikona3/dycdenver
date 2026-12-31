@@ -166,7 +166,7 @@ CF-006 deployed: Source commit 0bf5ecf deployed with --keep-vars as Worker versi
 
 Date: 2026-12-30 (America/Denver)
 
-Status: Implemented and verified locally. Unreleased; not committed, pushed or deployed.
+Status: Deployed and verified on 2026-12-30. Source is present in commit 5093055; production verification is recorded below.
 
 ### Planned work and corrected scope
 
@@ -174,7 +174,7 @@ Status: Implemented and verified locally. Unreleased; not committed, pushed or d
 - The initial split/paging proposal was superseded by the user's clarification: keep FAQ and Registration together and preserve original logic. Retain all existing content, filters, event lists, accordions, calendar modes and registration behavior.
 - Fit oversized rendered content proportionally after responsive layout adjustments. Keep native page scrolling between sections, with no inner section scroll area or clipped content.
 - Preserve the approved full white event/class card outlines and subtle neutral shadows; change Home presentation only.
-- Validate desktop, tablet, phone, landscape and expanded states locally. No production deployment is included.
+- Validate desktop, tablet, phone, landscape and expanded states locally. The initial scope was local-only; the subsequent production deployment is recorded below.
 
 ### Actual outcome and validation
 
@@ -191,7 +191,7 @@ Status: Implemented and verified locally. Unreleased; not committed, pushed or d
 
 - Fitting preserves content by scaling it down when needed. Dense event lists, short landscape viewports and multiple expanded programme details can produce substantially smaller text and controls. It does not guarantee a minimum readable font size while also forcing unlimited content into one viewport.
 - Cookie notices and existing dialogs retain their original overlay behavior. No production data, schedules, forms, DNS or deployment settings were changed.
-- Changes remain local and unreleased; production deployment and live-device review have not been performed.
+- Production deployment and automated live-browser viewport verification are completed below. Physical-device browser testing has not been performed.
 
 Related release entry: RELEASE_NOTES.md, HOME-001.
 
@@ -199,9 +199,9 @@ Related release entry: RELEASE_NOTES.md, HOME-001.
 
 Date: 2026-12-30 (America/Denver)
 
-Status: Implemented and verified locally. Unreleased; not committed, pushed or deployed.
+Status: Deployed and verified on 2026-12-30. Source is present in commit 5093055; production verification is recorded below.
 
-Plan: Copy the supplied square gold-on-navy Om Yoga Denver PNG into the site's public assets without changing its artwork. Update the shared full-logo variant used by the Home hero and every page's footer, plus the browser icon, to use this asset. Preserve the main navigation's separate menu logo, its asset bytes and header styling. Correct the full-logo alt text to match the supplied artwork, which has no tagline. Audit rendered logo references, run the production build/type checking/lint, and check representative desktop/mobile pages. Keep unrelated social photography and existing application behavior intact. No deployment is included.
+Plan: Copy the supplied square gold-on-navy Om Yoga Denver PNG into the site's public assets without changing its artwork. Update the shared full-logo variant used by the Home hero and every page's footer, plus the browser icon, to use this asset. Preserve the main navigation's separate menu logo, its asset bytes and header styling. Correct the full-logo alt text to match the supplied artwork, which has no tagline. Audit rendered logo references, run the production build/type checking/lint, and check representative desktop/mobile pages. Keep unrelated social photography and existing application behavior intact. The initial scope was local-only; subsequent production deployment is recorded below.
 
 Related release entry: RELEASE_NOTES.md, LOGO-001.
 
@@ -213,4 +213,68 @@ LOGO-001 actual outcome and validation:
 - Audited all application logo references: no rendered full-logo reference remains to the old main image. Historical unused assets were retained. The unrelated social preview photograph is unchanged.
 - Browser checks passed for Home, Events, Calendar, Login, Signup, Privacy and the Gita programme page: each footer loads the new 1254x1254 image, the icon references it, and navigation retains the original menu image. No application errors were reported. Desktop Home and mobile footer screenshots were visually inspected; the existing Home viewport fit still passes at 390x844.
 - Production build, type checking, lint (zero warnings/errors) and whitespace checks passed. No business logic, database records, layout styles or main navigation changes were made by this logo update.
-- Remaining: local changes are uncommitted and unreleased. No production deployment or live-site verification was performed.
+- Initial verification was local-only. The subsequent production deployment and live checks are recorded below.
+
+HOME-001 deployment follow-up planned (2026-12-30): The user reports the live page still overflows. Public HTML confirms production still serves the earlier assets and has no viewport wrappers. Revalidate the existing Home/logo changes, deploy them to the existing om-yoga-denver Worker using --keep-vars, then verify both website domains and the rendered live Home sections at desktop/mobile sizes. Preserve FAQ/Registration together, original interactions, database/schema, secrets and current bindings. No production database migration is planned. This follow-up supersedes the earlier local-only scope; deployment results pending.
+
+LOGO-001 deployment follow-up planned (2026-12-30): Include the already-validated logo changes in the same Worker deployment as HOME-001. Verify the supplied PNG is served, the Home/footer/icon reference it, and the main navigation remains unchanged. Deployment and live checks pending.
+
+HOME-001 / LOGO-001 production result (2026-12-30):
+
+- Deployed the reviewed build to the existing om-yoga-denver Worker with --keep-vars. Worker version: 1c1a81dd-70b9-4591-ab84-644462679dc1. Current source is present in commit 5093055. No remote database migration was run; the existing build hook explicitly skipped migrations.
+- Both dycdenver.org and www.dycdenver.org return HTTP 200 for Home and health. Both serve nine Home viewport wrappers and the new index-CvDw31ms.css / compact-home-BVOR1Map.css stylesheets. Before this deployment, live HTML had neither viewport wrappers nor the new logo.
+- Both domains serve the new logo PNG with byte-for-byte identity to the source file. Home/footer/icon references are current; the navigation retains om-yoga-denver-logo-menu-line.png.
+- Live Chromium checks with real public event data passed for all nine sections at 1440x900, 1366x768, 390x844, 375x667, 320x568 and 844x390. Rendered content remains within each section's available height, without horizontal overflow. FAQ and Registration remain in one section.
+- Live programme/FAQ expansion and calendar Agenda mode also fit. No browser application errors were reported. No form was submitted or production data edited. Visual inspection confirmed current live event cards fit within the screen beneath the navigation.
+- Build, type checking, lint and whitespace checks passed before publication. Existing database binding, variables and scheduled trigger were retained. No account secret, schema, schedule or DNS changes were made by this deployment.
+- Dense or expanded content still scales down by design; the previously documented readability tradeoff remains. A page already open on the old release needs reloading to receive the new assets. Physical-device checks and Git-triggered deployment verification remain separate from these live Chromium checks.
+
+## LOGO-002: Remove the new logo background
+
+Date: 2026-12-30 (America/Denver)
+
+Status: Deployed and verified on 2026-12-30. Source changes remain local and uncommitted.
+
+Plan: Use the built-in image editor to remove the navy background from the supplied new logo, including background visible through the figure, arch and lettering. Preserve the gold meditation/Om/lotus/arch artwork and exact Om Yoga Denver name. Save a real RGBA PNG with transparent background, use it for the shared full logo and browser icon, and leave the main navigation logo unchanged. Check alpha, appearance on both site themes, build/type checking/lint and rendered image references, then deploy to the existing Worker with --keep-vars and verify live assets. No database, schema, schedule or application logic changes are planned.
+
+Related release entry: RELEASE_NOTES.md, LOGO-002.
+
+LOGO-002 actual outcome and validation:
+
+- Used the built-in imagegen editor in background-extraction mode. Saved the project asset at apps/web/public/om-yoga-denver-logo-gold-transparent.png (1254x1254, 32-bit RGBA). The gold meditation/Om/lotus/arch and exact Om Yoga Denver name remain; the navy rectangle and internal navy background are removed.
+- Verified actual alpha with a decoded bitmap and live browser canvas. Three corner pixels have alpha 0; the fourth has alpha 1/255, a visually negligible edge value. Transparent and partially transparent pixels are present throughout the background/edges. Visual composites on light and dark backgrounds show no opaque rectangular backdrop.
+- Updated the shared full-logo source and browser icon to the new filename so previously cached opaque images are not reused. Home/footer/icon references are current. The main navigation image, header source, intrinsic menu dimensions and styling are unchanged; menu/header hashes still match the earlier verified values.
+- Production build, type checking, lint (zero warnings/errors) and whitespace checks passed. Deployed with --keep-vars as Worker version 3ab4f4e2-5b93-419f-b0b5-f0024a80c9b9. The deployment hook skipped remote migrations; no database, schedule, schema, DNS or application logic changes were made.
+- Both website domains return HTTP 200 and serve the new transparent PNG byte-for-byte identical to the project asset. Their Home HTML no longer references the opaque navy image. Live browser checks verified both themes, decoded corner alpha, full-logo/icon references, unchanged navigation source and the existing nine-section Home viewport fit.
+- No implementation work remains for this correction. Source changes are not committed/pushed. Previously opened pages need reloading to receive the new image references.
+
+### LOGO-002 artwork prompt (built-in imagegen)
+
+Use case: background-extraction. Edit target: the attached square Om Yoga Denver logo. Remove ONLY its dark navy blue background and return a genuine transparent RGBA PNG, not a checkerboard baked into pixels. Preserve this exact existing logo design: the golden circular arch with its top light, seated meditating figure and Om symbol, lotus petals, metallic gold shading and precise serif lettering. Text verbatim: "Om Yoga Denver". Remove the navy background EVERYWHERE, including inside the arch, through the figure's negative spaces and within/around the letters. Retain gold/brown shading that belongs to the gold artwork; no opaque navy fills or rectangular backdrop anywhere. Keep the artwork's shape, typography, arrangement, and golden appearance unchanged. No tagline, no extra symbols, no new border, no redesign. Keep the complete logo centered with modest transparent padding; preserve a square canvas and don't clip the gold glow.
+
+## HOME-002: Consolidate the Home landing and simplify registration
+
+Date: 2026-12-30 (America/Denver)
+
+Status: Planned; implementation, validation and deployment pending.
+
+Plan:
+- Reduce Home to four sections: combined introduction, existing Events, Programmes, and combined FAQ/Registration.
+- Remove the large introduction photograph, merge the community/about copy into the introduction, and retain the transparent logo with room for future description. Put a manual upcoming-event carousel in the right-hand inset, using the existing event cards and their detail links. Reserve roughly 75% of the sidebar height for upcoming items and 25% for volunteer content.
+- Remove the Home calendar and separate children/community section; retain standalone Calendar and programme detail pages. Move volunteer content into the introduction sidebar.
+- Keep Events content and card behavior unchanged. Simplify Programmes to a short unnumbered heading; retain its filters and accordion details and remove the redundant bottom registration pitch. Remove the FAQ section number.
+- Reduce registration panel padding and visual repetition while preserving fields, consent, optional update choices, verification and submission behavior. Put a smaller Register button next to the Cloudflare verification box.
+- Reduce empty section spacing while keeping each section within the viewport height; maintain the combined FAQ/Registration section and approved white full-perimeter event-card outlines with neutral shadows. Add no decorative lines or accent borders.
+- Validate carousel navigation/detail targets, filters, accordions, volunteer selection, registration/verification layout and viewport fit on desktop/mobile and both themes. Run appropriate build/type/lint and existing submission/privacy tests. Deploy with --keep-vars and verify live behavior, preserving production data and schema.
+
+Related release entry: RELEASE_NOTES.md, HOME-002.
+
+## HOME-003: Standalone programmes page and navigation cleanup
+
+Date: 2026-12-30 (America/Denver)
+
+Status: Planned; implementation, validation and deployment pending alongside HOME-002.
+
+Plan: Add /programmes as a full-size listing that reuses the Home Programmes component, data, filters and accordion details. Add All programs and all six programme detail links to the desktop/mobile navigation, and remove Individuals, FAQ and Join Us from the main menu. Retain the navigation logo unchanged. Point programme-page back links and the footer programme link at the new listing; add it to the sitemap and supply page metadata. Ensure registration links from the listing/detail pages select the requested programme in the Home form. Keep the standalone page in normal document flow; Home retains its compact, viewport-fitting section. Validate routes, filters, programme links, menus and registration targeting, then publish with HOME-002.
+
+Related release entry: RELEASE_NOTES.md, HOME-003.

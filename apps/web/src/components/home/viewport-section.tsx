@@ -23,7 +23,8 @@ export function ViewportSection({ children, className = '' }: { children: ReactN
       if (fitting) return;
       fitting = true;
       setScale(1);
-      const available = frame.clientHeight;
+      const maximum = Number.parseFloat(getComputedStyle(frame).maxHeight);
+      const available = Number.isFinite(maximum) ? maximum : frame.clientHeight;
       if (content.getBoundingClientRect().height > available) {
         let low = 0.1;
         let high = 1;
@@ -49,6 +50,9 @@ export function ViewportSection({ children, className = '' }: { children: ReactN
     // Observe the frame, and content mutations that can change its natural height.
     const resize = new ResizeObserver(schedule);
     resize.observe(frame);
+    const header = document.querySelector('.site-header');
+    if (header) resize.observe(header);
+    window.addEventListener('resize', schedule);
     const contentResize = new ResizeObserver(() => {
       const bounds = content.getBoundingClientRect();
       if (Math.abs(bounds.width - fittedWidth) > 0.5 || Math.abs(bounds.height - fittedHeight) > 0.5) schedule();
@@ -63,6 +67,7 @@ export function ViewportSection({ children, className = '' }: { children: ReactN
       disposed = true;
       cancelAnimationFrame(animation);
       resize.disconnect();
+      window.removeEventListener('resize', schedule);
       contentResize.disconnect();
       mutations.disconnect();
       content.removeEventListener('load', schedule, true);

@@ -4,14 +4,11 @@ import { seo } from '@/lib/seo';
 import { programmes, faqs } from '@/data/programmes';
 import { Hero } from '@/components/home/hero';
 import { Programmes } from '@/components/home/programmes';
-import { About } from '@/components/home/about';
-import { Community } from '@/components/home/community';
 import { Faq } from '@/components/home/faq';
 import { Contact } from '@/components/home/contact';
 import { GitaParayanamPopup } from '@/components/events/gita-parayanam-popup';
 import { Upcoming } from '@/components/home/upcoming';
 import { Volunteer } from '@/components/home/volunteer';
-import { EventCalendar } from '@/components/events/event-calendar';
 import { EventsPage } from '@/components/events/events-page';
 import { listPublicEvents } from '@/lib/events.server';
 import { distinctClassEvents, getJanuaryGitaParayanamEvents, isPast } from '@/lib/events';
@@ -25,7 +22,8 @@ export async function loader({ request }: Route.LoaderArgs) {
     return {
       events,
       today,
-      upcoming: distinctClassEvents(events.filter(event => event.type === 'class' && !isPast(event, now))).slice(0, 3),
+      upcoming: distinctClassEvents(events.filter(event => !isPast(event, now))
+        .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())),
       scheduleUnavailable: false,
       gitaEvents: getJanuaryGitaParayanamEvents(events),
     };
@@ -52,6 +50,10 @@ export default function HomePage({ loaderData }: Route.ComponentProps) {
   const [programme, setProgramme] = useState('Not sure yet');
   const mainRef = useRef<HTMLElement>(null);
   useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('programme');
+    if (requested && (programmes.some(item => item.title === requested) || requested === 'Volunteer opportunities' || requested === 'Other programmes')) {
+      setProgramme(requested);
+    }
     const header = document.querySelector('.site-header');
     if (!header) return;
     const update = () => mainRef.current?.style.setProperty('--home-header-height', `${header.getBoundingClientRect().height}px`);
@@ -63,14 +65,17 @@ export default function HomePage({ loaderData }: Route.ComponentProps) {
   return (
     <main className="home-page" ref={mainRef}>
       <GitaParayanamPopup events={loaderData.gitaEvents} />
-      <ViewportSection><Hero /></ViewportSection>
-      <ViewportSection><Upcoming events={loaderData.upcoming} unavailable={loaderData.scheduleUnavailable} /></ViewportSection>
-      <ViewportSection><EventCalendar events={loaderData.events} today={loaderData.today} embedded /></ViewportSection>
+      <ViewportSection>
+        <section className="home-landing section-rail" aria-labelledby="hero-title">
+          <Hero />
+          <aside className="landing-aside" aria-label="Upcoming programmes and volunteering">
+            <Upcoming events={loaderData.upcoming} unavailable={loaderData.scheduleUnavailable} />
+            <Volunteer onEnquire={setProgramme} />
+          </aside>
+        </section>
+      </ViewportSection>
       <ViewportSection><EventsPage events={loaderData.events} embedded /></ViewportSection>
       <ViewportSection><Programmes onEnquire={setProgramme} /></ViewportSection>
-      <ViewportSection><About /></ViewportSection>
-      <ViewportSection><Community onEnquire={setProgramme} /></ViewportSection>
-      <ViewportSection><Volunteer /></ViewportSection>
       <ViewportSection className="home-final-row">
         <Faq />
         <Contact programme={programme} onProgrammeChange={setProgramme} />

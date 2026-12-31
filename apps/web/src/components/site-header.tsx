@@ -1,19 +1,44 @@
-import { useState } from 'react';
-import { Menu, UserRound, X } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { ChevronDown, Menu, UserRound, X } from 'lucide-react';
 import { Logo } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { useAuth } from '@/hooks/use-auth';
+import { programmes } from '@/data/programmes';
 
 const NAV_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/events', label: 'Events' },
-  { href: '/#programmes', label: 'Programs' },
-  { href: '/#about', label: 'Individuals' },
-  { href: '/#community', label: 'Children & Families' },
+  { href: '/programmes', label: 'All programs' },
+  { href: '/programmes/bala', label: 'Children & Families' },
   { href: '/calendar', label: 'Calendar' },
-  { href: '/#questions', label: 'FAQ' },
-  { href: '/#connect', label: 'Join Us' },
 ];
+
+function ProgrammesMenu({ onNavigate, mobile = false }: { onNavigate: () => void; mobile?: boolean }) {
+  const [expanded, setExpanded] = useState(false);
+  const container = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  useEffect(() => {
+    if (!expanded) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !container.current?.contains(event.target)) setExpanded(false);
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    return () => document.removeEventListener('pointerdown', closeOutside);
+  }, [expanded]);
+  const navigate = () => { setExpanded(false); onNavigate(); };
+  return <div className={`programmes-nav${mobile ? ' programmes-nav-mobile' : ''}`} ref={container} onKeyDown={event => {
+    if (event.key === 'Escape' && expanded) { event.preventDefault(); event.stopPropagation(); setExpanded(false); toggle.current?.focus(); }
+  }}>
+    <div className="programmes-nav-heading">
+      <a href="/programmes" onClick={navigate}>All programs</a>
+      <button ref={toggle} type="button" aria-label={expanded ? 'Hide programme links' : 'Show programme links'} aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(value => !value)}><ChevronDown size={15} /></button>
+    </div>
+    {expanded && <div className="programmes-nav-links" id={id}>
+      {programmes.map(programme => <a key={programme.id} href={`/programmes/${programme.id}`} onClick={navigate}>{programme.title}</a>)}
+    </div>}
+  </div>;
+}
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -28,9 +53,7 @@ export function SiteHeader() {
       </a>
 
       <nav className="desktop-nav" aria-label="Main navigation">
-        {NAV_LINKS.map((link) => (
-          <a key={link.href} href={link.href}>{link.label}</a>
-        ))}
+        {NAV_LINKS.map(link => link.href === '/programmes' ? <ProgrammesMenu key={link.href} onNavigate={close} /> : <a key={link.href} href={link.href}>{link.label}</a>)}
       </nav>
 
       <div className="site-account-actions">
@@ -57,9 +80,7 @@ export function SiteHeader() {
 
       {open && (
         <nav className="mobile-nav" aria-label="Mobile navigation">
-          {NAV_LINKS.map((link) => (
-            <a key={link.href} href={link.href} onClick={close}>{link.label}</a>
-          ))}
+          {NAV_LINKS.map(link => link.href === '/programmes' ? <ProgrammesMenu key={link.href} mobile onNavigate={close} /> : <a key={link.href} href={link.href} onClick={close}>{link.label}</a>)}
         </nav>
       )}
     </header>
