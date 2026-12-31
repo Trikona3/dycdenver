@@ -1,20 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Trash2, Pencil, Plus, Check } from 'lucide-react';
-import pb from '@/lib/pocketbase-client';
+import { adminRequest } from '@/lib/admin-request';
 import type { EventItem, EventType } from '@/lib/events';
 import { formatEventDate } from '@/lib/events';
 import { ClassManager } from '@/components/events/class-manager';
-
-async function adminRequest(payload: Record<string, unknown>) {
-  const response = await fetch('/api/admin', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: pb.authStore.token },
-    body: JSON.stringify(payload),
-  });
-  const result = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(typeof result?.error === 'string' ? result.error : 'Could not complete the administrative request.');
-  return result;
-}
 
 type Registration = {
   id: string;
@@ -157,40 +146,45 @@ export function AdminPanel() {
   const [sourceEvent, setSourceEvent] = useState<EventItem | null>(null);
   const [tab, setTab] = useState<'events' | 'series' | 'registrations' | 'questions' | 'users'>('events');
   const [users, setUsers] = useState<{ id: string; email: string; name: string; role: string; verified: boolean; created: string }[]>([]);
-  const [userError, setUserError] = useState('');
+
   const [events, setEvents] = useState<EventItem[]>([]);
   const [regs, setRegs] = useState<Registration[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
-  const [loading, setLoading] = useState(true);
+  type ListTab = 'events' | 'registrations' | 'questions' | 'users';
+  const [listLoading, setListLoading] = useState<Partial<Record<ListTab, boolean>>>({ events: true });
+  const [listErrors, setListErrors] = useState<Partial<Record<ListTab, string>>>({});
+  const loading = tab !== 'series' && listLoading[tab] !== false;
+  const listError = tab === 'series' ? '' : listErrors[tab];
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<EventItem | null>(null);
   const [answerFor, setAnswerFor] = useState<string | null>(null);
   const [answerText, setAnswerText] = useState('');
 
-  async function loadEvents() {
-    const { items: list } = await adminRequest({ operation: 'list_events' });
-    setEvents(list as unknown as EventItem[]);
-  }
-  async function loadRegs() {
-    const { items: list } = await adminRequest({ operation: 'list', collection: 'registrations' });
-    setRegs(list as unknown as Registration[]);
-  }
-  async function loadQuestions() {
-    const { items: list } = await adminRequest({ operation: 'list', collection: 'event_questions' });
-    setQuestions(list as unknown as Question[]);
-  }
-
-  useEffect(() => {
-    if (tab === 'users') adminRequest({ operation: 'list_users' }).then(result => { setUsers(result.items); setUserError(''); }).catch(() => setUserError('Users could not load.'));
-    loadEvents()
-      .catch(() => {})
-      .finally(() => setLoading(false));
+  const loadList = useCallback(async (target: ListTab) => {
+    setListLoading(state => ({ ...state, [target]: true }));
+    setListErrors(state => ({ ...state, [target]: '' }));
+    try {
+      const payload = target === 'events' ? { operation: 'list_events' }
+        : target === 'users' ? { operation: 'list_users' }
+        : { operation: 'list', collection: target === 'questions' ? 'event_questions' : 'registrations' };
+      const result = await adminRequest(payload);
+      if (!Array.isArray(result.items)) throw new Error('The list could not be read. Please try again.');
+      if (target === 'events') setEvents(result.items as EventItem[]);
+      if (target === 'registrations') setRegs(result.items as Registration[]);
+      if (target === 'questions') setQuestions(result.items as Question[]);
+      if (target === 'users') setUsers(result.items);
+    } catch (error) {
+      setListErrors(state => ({ ...state, [target]: error instanceof Error ? error.message : 'This list could not load. Please try again.' }));
+    } finally {
+      setListLoading(state => ({ ...state, [target]: false }));
+    }
   }, []);
+  const loadEvents = () => loadList('events');
+  const loadQuestions = () => loadList('questions');
 
   useEffect(() => {
-    if (tab === 'registrations') loadRegs().catch(() => {});
-    if (tab === 'questions') loadQuestions().catch(() => {});
-  }, [tab]);
+    if (tab !== 'series') void loadList(tab);
+  }, [tab, loadList]);
 
   async function deleteEvent(id: string) {
     if (!confirm('Delete this event? Registrations and questions linked to it will also be removed.')) return;
@@ -248,8 +242,9 @@ export function AdminPanel() {
           Questions
         </button>
       </div>
+      {listError && <p className="field-error" role="alert">{listError} <button type="button" className="icon-btn" onClick={() => { if (tab !== 'series') void loadList(tab); }}>Try again</button></p>}
       {tab === 'series' && <ClassManager request={adminRequest} sourceEvent={sourceEvent} onSourceComplete={() => { setSourceEvent(null); loadEvents(); }} />}
-      {tab === 'users' && <>{userError && <p role="alert" className="field-error">{userError}</p>}<div className="member-event-list">{users.map(user => <article className="member-event" key={user.id}><div><h2>{user.name || 'Community member'}</h2><p>{user.email}</p><small>{user.role === 'admin' ? 'Administrator' : 'Member'} · {user.verified ? 'Email verified' : 'Email not verified'} · Joined {formatEventDate(user.created)}</small></div></article>)}</div></>}
+      {tab === 'users' && <>{loading && <p className="empty-note">Loading users...</p>}<div className="member-event-list">{users.map(user => <article className="member-event" key={user.id}><div><h2>{user.name || 'Community member'}</h2><p>{user.email}</p><small>{user.role === 'admin' ? 'Administrator' : 'Member'} · {user.verified ? 'Email verified' : 'Email not verified'} · Joined {formatEventDate(user.created)}</small></div></article>)}</div></>}
 
       {tab === 'events' &&
         (showForm ? (
@@ -267,7 +262,7 @@ export function AdminPanel() {
           />
         ) : loading ? (
           <p className="empty-note">Loading…</p>
-        ) : events.length === 0 ? (
+        ) : listError ? null : events.length === 0 ? (
           <p className="empty-note">No events yet. Click "Add event" to create one.</p>
         ) : (
           <table className="admin-table">
@@ -311,7 +306,7 @@ export function AdminPanel() {
         ))}
 
       {tab === 'registrations' &&
-        (regs.length === 0 ? (
+        (loading ? <p className="empty-note">Loading registrations...</p> : listError ? null : regs.length === 0 ? (
           <p className="empty-note">No registrations yet.</p>
         ) : (
           <table className="admin-table">
@@ -347,7 +342,7 @@ export function AdminPanel() {
         ))}
 
       {tab === 'questions' &&
-        (questions.length === 0 ? (
+        (loading ? <p className="empty-note">Loading questions...</p> : listError ? null : questions.length === 0 ? (
           <p className="empty-note">No questions yet.</p>
         ) : (
           <div style={{ display: 'grid', gap: 16 }}>

@@ -66,3 +66,9 @@ Status: Committed locally on 2026-12-30; not pushed.
 - Exclude credentials, exports, backups, local data and generated output. Track production deployment verification separately from a local commit.
 
 Execution result: Committed the Cloudflare backend cutover, initial SQL migration, localized image assets, integration tests and documentation. Type checking, lint (zero warnings/errors), production build and all 33 Cloudflare integration tests passed. Staged whitespace and content checks passed; private exports, credentials and source password hashes remain excluded. No push or production deployment was performed in this work; production Git deployment remains unverified. Feature details: FEATURE_NOTES.md, CF-003.
+
+## Unreleased - CF-004: Admin events and classes visibility
+
+Planned: Investigate empty Admin events/classes after the Cloudflare migration, verify live D1 counts and request/session behavior, fix the cause and validate it. Also recheck mail DNS and site/email configuration. No production record recreation or deletion is planned. Results pending.
+
+CF-004 validated locally: Fixed the migrated auth-refresh endpoint rejecting the actual SDK empty-body POST (400 before, 200 after in regression testing). Protected routes now await session refresh; invalid Admin sessions return to sign-in. Admin lists expose loading failures with retry instead of showing false empty states, and the Users tab loads on selection. Existing D1 data is intact: three events and three single class sessions. Type checking, lint, production build and all 37 tests pass. Next: commit and deploy to the existing Worker with variables/secrets preserved, then verify live behavior and unchanged data counts. Outgoing website email is still pending.

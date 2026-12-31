@@ -115,3 +115,19 @@ Execution result:
 - Committed the migration, the initial SQL schema, all localized assets, tests and project notes locally. No push or Git-triggered production deployment has been performed in this work.
 
 Related release entry: RELEASE_NOTES.md, CF-003.
+
+## CF-004: Admin events and classes visibility
+
+Status: Fixed and validated locally; production deployment next.
+
+Plan: Verify current DNS/site/email binding status, inspect live D1 record counts and admin/session/list requests, fix the cause of missing admin lists without recreating or deleting production records, and show request failures distinctly from empty results. Add regression coverage, run appropriate validation, update both notes and commit the fix. Keep credentials and private records out of outputs.
+
+CF-004 diagnosis and validation:
+
+- Live D1 still contains all six migrated items: three events and three standalone class sessions, plus the existing admin/member accounts. No recurring class masters exist; no schedules were invented.
+- Reproduced the migration defect with the actual browser PocketBase SDK: its empty-body auth-refresh POST returned HTTP 400 Invalid JSON body. Cached pre-migration sessions could reach Admin while rejected list requests were silently shown as empty lists.
+- Fixed the refresh endpoint to accept the SDK request, made protected route guards wait for initial refresh, and redirect rejected Admin sessions back to sign-in.
+- Added explicit per-tab loading/error/retry behavior, fixed Users loading on tab selection, and clarified where single class sessions are managed. Class-loading errors no longer display as a missing recurring schedule.
+- Regression test failed before the fix and passes afterward. Type checking, lint (zero warnings/errors), production build and all 37 tests pass. Tests cover a real SDK refresh, six migrated-style records including three classes, invalid sessions and error handling.
+- Mail DNS remains correct and live public routes return HTTP 200. Outgoing website email still has no EMAIL binding and is separate from this Admin fix.
+- Planned execution: commit reviewed source and notes, deploy the existing Worker with --keep-vars, verify live empty-body refresh behavior and client assets, and confirm D1 counts remain unchanged. Preserve database records, schema, secrets and domain mappings. Production user sign-in will require the existing password if an old session is cleared.

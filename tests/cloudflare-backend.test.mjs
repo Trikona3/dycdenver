@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { hash } from 'bcryptjs';
+import PocketBase from 'pocketbase';
 
 test('Cloudflare-only backend: accounts, admin, recurring exceptions, private registrations, tokens and zero origin traffic', async () => {
   process.env.NODE_ENV = 'production'; process.env.TURNSTILE_SECRET_KEY = 'offline-turnstile-secret'; process.env.WEBSITE_DOMAIN = 'dycdenver.org';
@@ -24,6 +25,22 @@ test('Cloudflare-only backend: accounts, admin, recurring exceptions, private re
     await post(`${endpoint}auth-with-password`, { identity: 'admin@example.invalid', password: 'wrong' }, undefined, 400);
     const admin = await post(`${endpoint}auth-with-password`, { identity: 'admin@example.invalid', password });
     assert.equal(admin.record.role, 'admin'); assert.ok(!JSON.stringify(admin).includes(passwordHash));
+    // The browser SDK refreshes with an empty POST body, not a JSON object.
+    const browser = new PocketBase('https://dycdenver.org/api/identity');
+    browser.authStore.save(admin.token, admin.record);
+    const refreshed = await browser.collection('users').authRefresh({ fetch: (url, options) => worker.fetch(new Request(url, options), env) });
+    assert.equal(refreshed.record.role, 'admin');
+    for (let i = 0; i < 6; i++) {
+      const id = 'legacy' + String(i).padStart(9, '0');
+      const event = { id, title: 'Migrated item ' + i, type: i < 3 ? 'event' : 'class', date: '2027-01-16T16:00:00.000Z', endDate: '', seriesId: '', created: now, updated: now };
+      sqlite.prepare('INSERT INTO records(collection,id,payload,created,updated) VALUES(?,?,?,?,?)').run('events', id, JSON.stringify(event), now, now);
+    }
+    const sdkEvents = await post('/api/admin', { operation: 'list_events' }, browser.authStore.token);
+    assert.equal(sdkEvents.items.length, 6);
+    assert.equal(sdkEvents.items.filter(item => item.type === 'class').length, 3);
+    const sdkSeries = await post('/api/admin', { operation: 'list_series' }, browser.authStore.token);
+    assert.deepEqual(sdkSeries.items, [], 'Imported single class sessions must not be invented as recurring schedules');
+    await assert.rejects(browser.collection('users').authRefresh({ fetch: (url, options) => worker.fetch(new Request(url, { ...options, headers: { Authorization: 'obsolete-pre-cutover-token' } }), env) }), error => error.status === 401);
     await post('/api/admin', { operation: 'list_users' }, undefined, 401);
     const list = await post('/api/admin', { operation: 'list_users' }, admin.token); assert.equal(list.items.length, 1); assert.ok(!JSON.stringify(list).includes('password_hash'));
     await post('/api/signup', { name: 'Member', email: 'member@example.invalid', password, passwordConfirm: password, turnstileToken: 'offline-signup' }, undefined, 201);

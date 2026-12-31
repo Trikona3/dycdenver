@@ -16,7 +16,7 @@ export function meta({ matches, location }: Route.MetaArgs) {
 }
 
 export async function clientLoader() {
-  const user = requireAuth();
+  const user = await requireAuth();
   try {
     const response = await fetch('/api/my-events', {
       method: 'POST', headers: { Authorization: `Bearer ${pb.authStore.token}` },

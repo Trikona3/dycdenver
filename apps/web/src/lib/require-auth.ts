@@ -1,5 +1,5 @@
 import { redirect } from 'react-router';
-import pb from '@/lib/pocketbase-client';
+import pb, { authReady } from '@/lib/pocketbase-client';
 
 /**
  * Guard a protected route. The session lives in localStorage, so this belongs
@@ -10,7 +10,7 @@ import pb from '@/lib/pocketbase-client';
  * loader/middleware — the first user's page would be cached and served to
  * everyone. Put the guard on a layout route to cover a whole section at once:
  *
- *   export const clientLoader = () => ({ user: requireAuth() });
+ *   export const clientLoader = async () => ({ user: await requireAuth() });
  *   clientLoader.hydrate = true as const;
  *   export function HydrateFallback() { return <div />; }
  *
@@ -18,7 +18,8 @@ import pb from '@/lib/pocketbase-client';
  * `HydrateFallback` keeps the protected UI from rendering for a frame before
  * the redirect.
  */
-export function requireAuth(redirectTo = '/login') {
+export async function requireAuth(redirectTo = '/login') {
+	await authReady;
 	const { record } = pb.authStore;
 
 	if (!pb.authStore.isValid || !record) {

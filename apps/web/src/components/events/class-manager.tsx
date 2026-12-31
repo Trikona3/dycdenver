@@ -67,9 +67,18 @@ export function ClassManager({ request, sourceEvent, onSourceComplete }: { reque
   const [sessionEdit, setSessionEdit] = useState<EventItem | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [busy, setBusy] = useState(false);
-  async function load() { const result = await request({ operation: 'list_series' }); setSeries(result.items as ClassSeries[]); }
-  useEffect(() => { load().catch(() => setError('Classes could not load.')).finally(() => setLoading(false)); }, []);
+  async function load() {
+    setLoading(true); setLoadError('');
+    try {
+      const result = await request({ operation: 'list_series' });
+      if (!Array.isArray(result.items)) throw new Error('Classes could not load. Please try again.');
+      setSeries(result.items as ClassSeries[]);
+    } catch (error) { setLoadError(error instanceof Error ? error.message : 'Classes could not load. Please try again.'); }
+    finally { setLoading(false); }
+  }
+  useEffect(() => { void load(); }, []);
   async function showSessions(item: ClassSeries) {
     setError(''); setBusy(true);
     try { const result = await request({ operation: 'list_events' }); setSessions((result.items as EventItem[]).filter(event => event.seriesId === item.id).sort((a, b) => a.date.localeCompare(b.date))); setSelected(item); }
@@ -92,6 +101,7 @@ export function ClassManager({ request, sourceEvent, onSourceComplete }: { reque
     finally { setBusy(false); }
   }
   return <section className="class-manager">
+    {loadError && <p className="field-error" role="alert">{loadError} <button type="button" className="icon-btn" onClick={() => void load()}>Try again</button></p>}
     {error && <p className="field-error" role="alert">{error}</p>}
     {editing !== undefined ? <SeriesForm series={editing} onCancel={() => { setEditing(undefined); onSourceComplete?.(); }} onSave={async data => { const result = await request({ operation: 'save_series', id: editing?.id || undefined, sourceEventId: sourceEvent?.id, data }); setEditing(undefined); setSelected(null); onSourceComplete?.(); await load(); if (result.warning) setError(result.warning); }} /> : selected ? <>
       <div className="member-heading"><div><h2>{selected.title}</h2><p>{seriesSchedule(selected)}</p></div><button type="button" className="button button-dark" onClick={() => { setSelected(null); setSessionEdit(null); }}>All classes</button></div>
@@ -106,7 +116,7 @@ export function ClassManager({ request, sourceEvent, onSourceComplete }: { reque
       </div></article>)}</div>}
     </> : <>
       <div className="member-actions"><button className="button button-light" type="button" onClick={() => setEditing(null)}>Add recurring class</button></div>
-      {loading ? <p>Loading classes…</p> : !series.length ? <p>No recurring classes yet. Add a class and choose its days, time and holiday dates.</p> : <div className="member-event-list">{series.map(item => <article className="member-event" key={item.id}><div><h2>{item.title}</h2><p>{seriesSchedule(item)}</p><small>{item.active ? 'Active' : 'Paused'} · {(item.excludedDates || []).length} skipped dates</small></div><div className="member-actions"><button type="button" className="icon-btn" onClick={() => setEditing(item)}>Edit schedule</button><button type="button" className="icon-btn" disabled={busy} onClick={() => showSessions(item)}>Manage dates</button><Link to={`/classes/${item.id}`}>View class</Link></div></article>)}</div>}
+      {loading ? <p>Loading classes…</p> : loadError ? null : !series.length ? <p>No recurring schedules yet. Single class sessions are listed under Events; choose Make recurring there to set up their days, time and holiday dates.</p> : <div className="member-event-list">{series.map(item => <article className="member-event" key={item.id}><div><h2>{item.title}</h2><p>{seriesSchedule(item)}</p><small>{item.active ? 'Active' : 'Paused'} · {(item.excludedDates || []).length} skipped dates</small></div><div className="member-actions"><button type="button" className="icon-btn" onClick={() => setEditing(item)}>Edit schedule</button><button type="button" className="icon-btn" disabled={busy} onClick={() => showSessions(item)}>Manage dates</button><Link to={`/classes/${item.id}`}>View class</Link></div></article>)}</div>}
     </>}
   </section>;
 }

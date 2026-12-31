@@ -8,7 +8,7 @@
     "deploy:cloudflare": "npm run build:cloudflare && npm run db:migrate:remote && npx wrangler@4.176.0 deploy",
     "db:migrate:remote": "node scripts/cloudflare-migrations.mjs --production",
     "db:migrate:local": "npx wrangler@4.176.0 d1 migrations apply om-yoga-denver-submissions --local",
-    "test:cloudflare": "npm run build:cloudflare && node --test tests/cloudflare-backend.test.mjs tests/recurring-classes.test.mjs tests/member-events.test.mjs tests/submission-security.test.mjs tests/signup.test.mjs tests/privacy-consent.test.mjs tests/calendar.test.mjs",
+    "test:cloudflare": "npm run build:cloudflare && node --test tests/admin-client.test.mjs tests/cloudflare-backend.test.mjs tests/recurring-classes.test.mjs tests/member-events.test.mjs tests/submission-security.test.mjs tests/signup.test.mjs tests/privacy-consent.test.mjs tests/calendar.test.mjs",
     "test:security": "node --test tests/submission-security.test.mjs",
     "test:privacy": "node --test tests/privacy-consent.test.mjs",
     "test:dashboard": "npm run build:cloudflare && node --test tests/member-events.test.mjs tests/cloudflare-backend.test.mjs",

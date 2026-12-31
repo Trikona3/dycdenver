@@ -13,7 +13,7 @@ export function meta({ matches, location }: Route.MetaArgs) {
 }
 
 export async function clientLoader() {
-  const user = requireAuth();
+  const user = await requireAuth();
   if (user.role !== 'admin') {
     throw redirect('/');
   }

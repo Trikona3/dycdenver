@@ -57,7 +57,7 @@ export async function identityAction(request: Request): Promise<Response> {
   if (!path.startsWith('/api/identity/api/collections/users/') || !operation || !supported.has(operation)) return apiError(404, 'Route not found');
   const limit = operation === 'auth-refresh' ? 100 : operation.startsWith('request-') ? 5 : 20;
   if (!await consumeIdentityLimit(`${operation}:${clientIdentifier(request)}`, limit, operation.startsWith('request-') ? 3600 : 600)) return apiError(429, 'Too many requests. Please try again later.');
-  const data = await readJsonBody<Record<string, unknown>>(request);
+  const data = operation === 'auth-refresh' ? {} : await readJsonBody<Record<string, unknown>>(request);
   const db = cloudflare().SUBMISSIONS;
   if (operation === 'auth-with-password') {
     const email = typeof data.identity === 'string' ? data.identity.trim().toLowerCase() : '';
